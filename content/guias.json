@@ -1,27 +1,6 @@
 [
   {
     "game": "poe1",
-    "slug": "farm-de-ovos",
-    "kind": "farm",
-    "title": "farm de ovos",
-    "metric": "leveling",
-    "note": "teste",
-    "videoId": "",
-    "videoTitle": "",
-    "pobUrl": "",
-    "image": "",
-    "atlasImage": "",
-    "atlasUrl": "",
-    "setupImages": [],
-    "regex": "",
-    "tradeUrl": "",
-    "setupNotes": "",
-    "investment": "",
-    "buildReq": "",
-    "mapHint": ""
-  },
-  {
-    "game": "poe1",
     "slug": "farm-de-xp",
     "kind": "farm",
     "title": "FARM DE XP ",
