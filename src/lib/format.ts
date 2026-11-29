@@ -49,6 +49,21 @@ export function hostOf(url: string): string {
   }
 }
 
+export function plannerLabel(url?: string): string {
+  const host = url ? hostOf(url).toLowerCase() : "";
+  if (!host) return "PoB";
+  if (host === "pobb.in" || host.endsWith(".pobb.in") || host === "pastebin.com" || host.includes("pathofbuilding")) {
+    return "PoB";
+  }
+  if (host.includes("mobalytics")) return "Mobalytics";
+  if (host.includes("maxroll")) return "Maxroll";
+  if (host.includes("poe.ninja")) return "poe.ninja";
+  if (host.includes("poe2db") || host.includes("poedb")) return "PoEDB";
+  if (host.includes("vaal.tools")) return "vaal.tools";
+  if (host.includes("poeplanner")) return "PoE Planner";
+  return "Planner";
+}
+
 export function cleanExternalUrl(value?: string): string {
   const raw = (value ?? "").trim();
   if (!raw) return "";
@@ -83,6 +98,12 @@ export function uniqueTags(builds: Build[]): string[] {
     "Melee",
     "Spell",
     "Bow",
+    "Crossbow",
+    "Spear",
+    "Sword",
+    "Dagger",
+    "Trap",
+    "Shapeshift",
     "Wand",
     "Minion",
     "Tank",
@@ -97,6 +118,7 @@ export function uniqueTags(builds: Build[]): string[] {
     "Iniciante",
     "Buffada",
     "Nerfada",
+    "1.0",
     "3.30",
   ];
   const all = new Set(builds.flatMap((build) => build.tags));

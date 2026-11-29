@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Wrench } from "lucide-react";
 import YoutubeIcon from "@/components/icons/YoutubeIcon";
+import AscendancyAvatar from "@/components/AscendancyAvatar";
 import BuildsExplorer from "@/components/BuildsExplorer";
-import { BuildCard, FarmRow, GuideCard, SectionTitle } from "@/components/Cards";
-import { getBuilds, getGame, getGames, getGuides, getSite } from "@/lib/content";
+import { BuildCard, FarmRow, GuideCard, SectionTitle, ToolCard } from "@/components/Cards";
+import { GAME_CLASSES } from "@/lib/classes";
+import { getBuilds, getGame, getGames, getGuides, getLinks, getSite } from "@/lib/content";
 
 type Params = { params: Promise<{ game: string }> };
 
@@ -42,41 +44,116 @@ export default async function GamePage({ params }: Params) {
   const site = await getSite();
   const builds = await getBuilds(game.slug);
   const guides = await getGuides(game.slug);
+  const allLinks = await getLinks();
   const guideCards = guides.filter((guide) => guide.kind === "guia");
   const farms = guides.filter((guide) => guide.kind === "farm");
+  const gameTools = allLinks.filter((item) => {
+    const itemGame = item.game?.trim() || "Ambos";
+    return itemGame === game.shortName || (itemGame === "Ambos" && (game.slug === "poe1" || game.slug === "poe2"));
+  });
+  const toolsHref =
+    game.slug === "poe1" || game.slug === "poe2"
+      ? `/ferramentas?jogo=${encodeURIComponent(game.shortName)}`
+      : "/ferramentas";
+  const classGroups = GAME_CLASSES[game.slug];
 
   if (game.status !== "ativo") {
+    const totalAscendancies = classGroups?.reduce((sum, group) => sum + group.ascendancies.length, 0) ?? 0;
+
     return (
-      <div className="bg-canvas">
-        <div className="mx-auto max-w-[820px] px-5 py-16">
-          <span className="badge badge-neutral">em breve</span>
-          <h1 className="mt-4 font-display text-[clamp(2.4rem,5vw,3.5rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-ink">
-            {game.name}
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-body">{game.description}</p>
+      <div>
+        <section className="border-b border-ink/10 bg-canvas">
+          <div className="mx-auto max-w-[1200px] px-5 py-12 sm:py-16">
+            <div className="max-w-[820px]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="badge badge-neutral">em breve</span>
+                {game.releaseLabel ? <span className="badge badge-lime">{game.releaseLabel}</span> : null}
+              </div>
+              <h1 className="mt-4 font-display text-[clamp(2.4rem,5vw,3.75rem)] font-extrabold leading-[0.96] tracking-[-0.03em] text-ink">
+                {game.name}
+              </h1>
+              <p className="mt-4 text-lg leading-relaxed text-body">{game.description}</p>
 
-          <div className="card-soft mt-8 p-6">
-            <p className="eyebrow">Previsão</p>
-            <p className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">
-              {game.releaseLabel}
-            </p>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-body">
-              Quando a temporada começar, você encontra aqui as builds, guias de farm e ferramentas
-              no mesmo formato dos outros jogos do canal.
-            </p>
-          </div>
+              <div className="card-soft mt-8 p-6">
+                <p className="eyebrow">Previsão</p>
+                <p className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">
+                  {game.releaseLabel}
+                </p>
+                <p className="mt-3 max-w-lg text-sm leading-relaxed text-body">
+                  Assim que a temporada começar, você encontra aqui as builds, guias de farm e ferramentas
+                  no mesmo formato dos outros jogos do canal.
+                </p>
+              </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
-            <Link href="/" className="btn btn-secondary w-full px-3 sm:w-auto sm:px-6">
-              <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Voltar pra home
-            </Link>
-            <a href={site.youtube} target="_blank" rel="noreferrer" className="btn btn-primary w-full px-3 sm:w-auto sm:px-6">
-              <YoutubeIcon className="h-4 w-4 shrink-0" />
-              Acompanhar no canal
-            </a>
+              <div className="mt-8 flex flex-wrap gap-2.5 sm:gap-3">
+                <Link href="/" className="btn btn-secondary">
+                  <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Voltar pra home
+                </Link>
+                <a href={site.youtube} target="_blank" rel="noreferrer" className="btn btn-primary">
+                  <YoutubeIcon className="h-4 w-4 shrink-0" />
+                  Acompanhar no canal
+                </a>
+                {gameTools.length > 0 ? (
+                  <Link href={toolsHref} className="btn btn-tertiary">
+                    <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Ferramentas de {game.shortName}
+                  </Link>
+                ) : null}
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
+
+        {classGroups && classGroups.length > 0 ? (
+          <section className="bg-canvas-soft py-12">
+            <div className="mx-auto max-w-[1200px] px-5">
+              <SectionTitle
+                eyebrow="Classes & Ascendancies"
+                title={`${classGroups.length} classes · ${totalAscendancies} ascendancies`}
+                description={`Todas as classes e ascendancies já catalogadas para receber as builds de ${game.name}.`}
+              />
+              <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {classGroups.map((group) => (
+                  <div key={group.label} className="card p-4">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-mute">
+                      {group.label}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {group.ascendancies.map((asc) => (
+                        <span
+                          key={asc}
+                          className="inline-flex items-center gap-2 rounded-xl bg-canvas-soft px-2.5 py-1.5 text-xs font-semibold text-ink"
+                        >
+                          <AscendancyAvatar name={asc} game={game.slug} className="h-6 w-6" />
+                          {asc}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {gameTools.length > 0 ? (
+          <section className="border-t border-ink/10 bg-canvas py-12">
+            <div className="mx-auto max-w-[1200px] px-5">
+              <SectionTitle
+                eyebrow="Já disponíveis"
+                title={`Ferramentas para ${game.shortName}`}
+                description="Databases, planners, filtros e overlays que já funcionam pro jogo."
+                action={{ label: "Ver todas →", href: toolsHref }}
+              />
+              <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {gameTools.slice(0, 6).map((item) => (
+                  <ToolCard key={item.name} item={item} />
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
       </div>
     );
   }
@@ -107,6 +184,11 @@ export default async function GamePage({ params }: Params) {
                 {site.farmsTitle || "FARMs"} ({farms.length})
               </a>
             ) : null}
+            {gameTools.length > 0 ? (
+              <Link href={toolsHref} className="btn btn-tertiary btn-sm">
+                Ferramentas ({gameTools.length})
+              </Link>
+            ) : null}
           </nav>
         </div>
       </section>
@@ -119,17 +201,28 @@ export default async function GamePage({ params }: Params) {
             description="Filtre por classe, tag ou busque pela skill que você quer jogar."
           />
           <div className="mt-7">
-            <Suspense
-              fallback={
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {builds.slice(0, 9).map((build) => (
-                    <BuildCard key={build.slug} build={build} />
-                  ))}
-                </div>
-              }
-            >
-              <BuildsExplorer builds={builds} />
-            </Suspense>
+            {builds.length === 0 ? (
+              <div className="card-soft p-8 text-center">
+                <p className="font-display text-lg font-bold text-ink">
+                  Nenhuma build publicada ainda para {game.shortName}
+                </p>
+                <p className="mt-1 text-sm text-body">
+                  Assim que o Malaka publicar as primeiras builds de {game.name}, elas aparecem aqui com filtro por classe e ascendancy.
+                </p>
+              </div>
+            ) : (
+              <Suspense
+                fallback={
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {builds.slice(0, 9).map((build) => (
+                      <BuildCard key={build.slug} build={build} />
+                    ))}
+                  </div>
+                }
+              >
+                <BuildsExplorer builds={builds} game={game.slug} />
+              </Suspense>
+            )}
           </div>
         </div>
       </section>

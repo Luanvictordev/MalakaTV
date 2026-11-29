@@ -7,6 +7,7 @@ import YoutubeIcon from "@/components/icons/YoutubeIcon";
 import { BuildCard, Tag } from "@/components/Cards";
 import ZoomableImage from "@/components/ZoomableImage";
 import { getBuild, getBuilds, getGame, getSite, youtubeThumb, youtubeWatch } from "@/lib/content";
+import { plannerLabel } from "@/lib/format";
 import { SITE_URL } from "@/lib/seo";
 
 type Params = { params: Promise<{ game: string; slug: string }> };
@@ -56,12 +57,19 @@ export default async function BuildPage({ params }: Params) {
     .filter((item) => item.slug !== build.slug && item.className && item.className === build.className)
     .slice(0, 3);
 
+  const isPoe1 = build.game === "poe1";
+  const leagueBadge =
+    game?.releaseLabel ||
+    (isPoe1 && site.leaguePatch ? `${site.leaguePatch} · ${site.leagueName}` : game?.shortName ?? "");
+  const currentPatch =
+    game?.releaseLabel?.match(/\b(\d+\.\d+)\b/)?.[1] ?? (isPoe1 ? site.leaguePatch : "");
   const patchTags = build.tags.filter((tag) => /^\d+\.\d+$/.test(tag.trim()));
   const outdatedPatch =
-    site.leaguePatch && patchTags.length > 0 && !patchTags.includes(site.leaguePatch)
+    currentPatch && patchTags.length > 0 && !patchTags.includes(currentPatch)
       ? patchTags[patchTags.length - 1]
       : null;
 
+  const planner = plannerLabel(build.pobUrl);
   const pageUrl = `${SITE_URL}/jogos/${build.game}/builds/${build.slug}`;
   const thumbUrl = build.image || (build.videoId ? youtubeThumb(build.videoId) : undefined);
 
@@ -123,9 +131,7 @@ export default async function BuildPage({ params }: Params) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               {build.tier ? <span className="badge badge-lime-solid">{build.tier}</span> : null}
-              <span className="badge badge-neutral">
-                {site.leaguePatch} · {site.leagueName}
-              </span>
+              {leagueBadge ? <span className="badge badge-neutral">{leagueBadge}</span> : null}
             </div>
             <h1 className="mt-3 font-display text-[clamp(1.85rem,4.5vw,3rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-ink">
               {build.name}
@@ -149,8 +155,8 @@ export default async function BuildPage({ params }: Params) {
               <>
                 <CopyLinkButton
                   text={build.pobUrl}
-                  label="Copiar PoB"
-                  copiedLabel="PoB copiado!"
+                  label={`Copiar ${planner}`}
+                  copiedLabel={`${planner} copiado!`}
                   variant="tertiary"
                   className="w-full px-3 sm:w-auto sm:px-6"
                 />
@@ -160,7 +166,7 @@ export default async function BuildPage({ params }: Params) {
                   rel="noreferrer"
                   className="btn btn-tertiary col-span-2 w-full px-3 sm:col-span-1 sm:w-auto sm:px-6"
                 >
-                  Abrir PoB
+                  Abrir {planner}
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
                 </a>
               </>
@@ -202,7 +208,7 @@ export default async function BuildPage({ params }: Params) {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <p className="text-body">
               Build marcada para a liga <strong className="text-ink">{outdatedPatch}</strong> — confira no vídeo ou PoB se houve mudanças na{" "}
-              <strong className="text-ink">{site.leaguePatch}</strong>.
+              <strong className="text-ink">{currentPatch}</strong>.
             </p>
           </div>
         ) : null}
@@ -279,8 +285,8 @@ export default async function BuildPage({ params }: Params) {
         {build.pobUrl ? (
           <CopyLinkButton
             text={build.pobUrl}
-            label="Copiar PoB"
-            copiedLabel="PoB copiado!"
+            label={`Copiar ${planner}`}
+            copiedLabel={`${planner} copiado!`}
             variant="tertiary"
             className="btn-sm flex-1"
           />

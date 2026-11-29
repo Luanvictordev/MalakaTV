@@ -6,6 +6,7 @@ import CustomSelect from "./CustomSelect";
 import { collections, siteFields, type Field, type CollectionKey } from "@/lib/adminSchema";
 import { buildAtlasGeometry, renderAtlasSvg, type AtlasGeometry, type RawAtlasJson } from "@/lib/atlasThumb";
 import { decodeAtlasTreePayload, extractAtlasPayloadFromUrl } from "@/lib/atlasTree";
+import { gameShortLabel, getAscendancyOptionsForGame, getQuickTagsForGame } from "@/lib/classes";
 import { extractYoutubeId, slugify, youtubeThumb } from "@/lib/format";
 
 type Row = Record<string, unknown>;
@@ -48,46 +49,6 @@ function loadAtlasGeometry(): Promise<AtlasGeometry> {
   });
   return atlasGeometryPromise;
 }
-
-const ASCENDANCY_OPTIONS = [
-  "Assassin",
-  "Berserker",
-  "Champion",
-  "Chieftain",
-  "Deadeye",
-  "Elementalist",
-  "Gladiator",
-  "Guardian",
-  "Hierophant",
-  "Inquisitor",
-  "Juggernaut",
-  "Necromancer",
-  "Occultist",
-  "Pathfinder",
-  "Saboteur",
-  "Slayer",
-  "Trickster",
-  "Warden",
-  "Ascendant",
-  "Mercenary",
-];
-
-const QUICK_TAGS = [
-  "League Starter",
-  "Melee",
-  "Spell",
-  "Bow",
-  "Minion",
-  "Tank",
-  "Boss",
-  "Mapa",
-  "DOT",
-  "Ignite",
-  "Cold",
-  "Barata",
-  "Iniciante",
-  "3.30",
-];
 
 const inputClass = "field";
 
@@ -273,8 +234,17 @@ function ImagesField({ value, onChange }: { value: string[]; onChange: (value: s
   );
 }
 
-function TagsField({ value, onChange }: { value: string[]; onChange: (value: string[]) => void }) {
+function TagsField({
+  value,
+  game,
+  onChange,
+}: {
+  value: string[];
+  game?: string;
+  onChange: (value: string[]) => void;
+}) {
   const [draft, setDraft] = useState("");
+  const quickTags = getQuickTagsForGame(game);
 
   const toggleTag = (tag: string) => {
     if (value.includes(tag)) {
@@ -291,12 +261,12 @@ function TagsField({ value, onChange }: { value: string[]; onChange: (value: str
     setDraft("");
   };
 
-  const customTags = value.filter((tag) => !QUICK_TAGS.includes(tag));
+  const customTags = value.filter((tag) => !quickTags.includes(tag));
 
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap gap-1.5">
-        {QUICK_TAGS.map((tag) => {
+        {quickTags.map((tag) => {
           const active = value.includes(tag);
           return (
             <button
@@ -542,17 +512,20 @@ function useAtlasResolution(rawUrl: string): AtlasCheckState {
 function AtlasField({
   value,
   atlasImage,
+  game,
   placeholder,
   onChangeUrl,
   onChangeImage,
 }: {
   value: string;
   atlasImage: string;
+  game?: string;
   placeholder?: string;
   onChangeUrl: (value: string) => void;
   onChangeImage: (value: string) => void;
 }) {
-  const resolution = useAtlasResolution(value);
+  const isPoe1 = !game || game === "poe1";
+  const resolution = useAtlasResolution(isPoe1 ? value : "");
   const [showUpload, setShowUpload] = useState(false);
   const uploadVisible = showUpload || Boolean(atlasImage);
 
@@ -577,6 +550,12 @@ function AtlasField({
         placeholder={placeholder}
         className={inputClass}
       />
+
+      {!isPoe1 && value.trim() ? (
+        <p className="text-xs text-mute">
+          Link salvo no botão &ldquo;Abrir Atlas&rdquo;. Se quiser mostrar a imagem da árvore na página, clique em &ldquo;ou enviar print&rdquo;.
+        </p>
+      ) : null}
 
       {resolution.status === "loading" ? (
         <p className="text-xs text-mute">Lendo link da Atlas Tree…</p>
@@ -642,7 +621,7 @@ function FieldInput({
     return (
       <div>
         <Label>{field.label}</Label>
-        <TagsField value={tags} onChange={onChange} />
+        <TagsField value={tags} game={String(row?.game ?? "poe1")} onChange={onChange} />
         {field.hint ? <Hint>{field.hint}</Hint> : null}
       </div>
     );
@@ -660,10 +639,13 @@ function FieldInput({
 
   if (field.type === "ascendancy") {
     const current = String(value ?? "");
-    const list = current && !ASCENDANCY_OPTIONS.includes(current) ? [current, ...ASCENDANCY_OPTIONS] : ASCENDANCY_OPTIONS;
+    const game = String(row?.game ?? "poe1");
+    const baseOptions = getAscendancyOptionsForGame(game);
+    const hasCurrent = !current || baseOptions.some((option) => option.value === current);
     const options = [
       { value: "", label: "Sem classe definida" },
-      ...list.map((option) => ({ value: option, label: option })),
+      ...(hasCurrent ? [] : [{ value: current, label: current }]),
+      ...baseOptions,
     ];
     return (
       <div>
@@ -790,6 +772,7 @@ function FieldInput({
         <AtlasField
           value={String(value ?? "")}
           atlasImage={String(row?.atlasImage ?? "")}
+          game={String(row?.game ?? "poe1")}
           placeholder={field.placeholder}
           onChangeUrl={(nextUrl) => onChange(nextUrl)}
           onChangeImage={(nextImage) => onPatch?.({ atlasImage: nextImage })}
@@ -823,37 +806,71 @@ export default function AdminEditor({
   const [data, setData] = useState(initial);
   const [editing, setEditing] = useState<number | null>(null);
   const [filter, setFilter] = useState("");
+  const [gameFilter, setGameFilter] = useState("todos");
   const [dirty, setDirty] = useState(false);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
   const collection = collections.find((item) => item.key === tab);
   const rows = collection ? (data[collection.key] as Row[]) : [];
+  const supportsGameFilter = tab === "builds" || tab === "guias";
 
   const visibleIndices = useMemo(() => {
     const term = filter.trim().toLowerCase();
     return rows
       .map((row, index) => ({ row, index }))
       .filter(({ row }) => {
+        if (supportsGameFilter && gameFilter !== "todos" && String(row.game ?? "poe1") !== gameFilter) {
+          return false;
+        }
         if (!term) return true;
-        return [row[collection?.titleKey ?? ""], row[collection?.subtitleKey ?? ""]]
+        return [row[collection?.titleKey ?? ""], row[collection?.subtitleKey ?? ""], row.game]
           .join(" ")
           .toLowerCase()
           .includes(term);
       });
-  }, [rows, filter, collection]);
+  }, [rows, filter, gameFilter, supportsGameFilter, collection]);
 
   const titleOf = useMemo(
     () => (row: Row) => String(row[collection?.titleKey ?? ""] ?? "") || "(sem título)",
     [collection],
   );
 
+  const ALL_TABS: Tab[] = ["builds", "guias", "games", "links", "site"];
+  const tabLabels: Record<Tab, string> = {
+    builds: "Builds",
+    guias: "Guias & Farms",
+    games: "Jogos",
+    links: "Ferramentas",
+    site: "Liga & Canal",
+  };
+
+  const dirtyTabs = useMemo(
+    () =>
+      ALL_TABS.filter((key) => JSON.stringify(data[key]) !== JSON.stringify(savedSnapshot[key])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data, savedSnapshot],
+  );
+  const hasUnsaved = dirty || dirtyTabs.length > 0;
+
+  useEffect(() => {
+    if (!hasUnsaved) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [hasUnsaved]);
+
   async function save() {
     setBusy(true);
     setStatus("");
     try {
+      const targets = dirtyTabs.length > 0 ? dirtyTabs : [tab];
       const body =
-        tab === "site" ? { collection: "site", data: data.site } : { collection: tab, data: data[tab] };
+        targets.length === 1
+          ? { collection: targets[0], data: data[targets[0]] }
+          : { batch: targets.map((key) => ({ collection: key, data: data[key] })) };
       const response = await fetch("/api/admin/save", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -863,7 +880,11 @@ export default function AdminEditor({
       if (!response.ok) throw new Error(json.error || "Falha ao salvar");
       setSavedSnapshot(data);
       setDirty(false);
-      setStatus("Salvo! O site público atualiza em cerca de 2 minutos.");
+      const countLabel =
+        targets.length > 1
+          ? `${targets.map((k) => tabLabels[k]).join(", ")} empacotados em 1 único deploy!`
+          : "Publicado!";
+      setStatus(`${countLabel} O site público atualiza em cerca de 2 minutos.`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Falha ao salvar");
     } finally {
@@ -1020,23 +1041,34 @@ export default function AdminEditor({
   };
 
   return (
-    <div className="pb-16">
+    <div className="pb-20">
+      <div className="mb-4 rounded-2xl border border-ink/10 bg-canvas-soft px-4 py-3 text-xs leading-relaxed text-body">
+        <strong className="font-semibold text-ink">Dica de publicação:</strong> você pode editar várias abas (Builds, Guias, Jogos, Ferramentas) e enviar todas as imagens antes — ao clicar em{" "}
+        <strong className="font-semibold text-ink">Publicar alterações</strong>, tudo é empacotado em{" "}
+        <strong className="font-semibold text-ink">1 único deploy</strong> (economizando o limite mensal do Cloudflare Pages).
+      </div>
+
       <div className="flex flex-wrap gap-2">
-        {collections.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => {
-              setTab(item.key);
-              setEditing(null);
-              setFilter("");
-              setStatus("");
-            }}
-            className={tabClass(tab === item.key)}
-          >
-            {item.label} ({data[item.key].length})
-          </button>
-        ))}
+        {collections.map((item) => {
+          const tabDirty = dirtyTabs.includes(item.key);
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => {
+                setTab(item.key);
+                setEditing(null);
+                setFilter("");
+                setGameFilter("todos");
+                setStatus("");
+              }}
+              className={`${tabClass(tab === item.key)} inline-flex items-center gap-1.5`}
+            >
+              {tabDirty ? <span className="h-2 w-2 rounded-full bg-warning" aria-label="alterado" /> : null}
+              {item.label} ({data[item.key].length})
+            </button>
+          );
+        })}
         <button
           type="button"
           onClick={() => {
@@ -1045,8 +1077,9 @@ export default function AdminEditor({
             setFilter("");
             setStatus("");
           }}
-          className={tabClass(tab === "site")}
+          className={`${tabClass(tab === "site")} inline-flex items-center gap-1.5`}
         >
+          {dirtyTabs.includes("site") ? <span className="h-2 w-2 rounded-full bg-warning" aria-label="alterado" /> : null}
           Liga & Canal
         </button>
       </div>
@@ -1084,7 +1117,11 @@ export default function AdminEditor({
                 type="button"
                 onClick={() => {
                   if (!collection) return;
-                  const list = [collection.create(), ...(data[collection.key] as Row[])];
+                  const created = collection.create();
+                  if (supportsGameFilter && gameFilter !== "todos") {
+                    created.game = gameFilter;
+                  }
+                  const list = [created, ...(data[collection.key] as Row[])];
                   setData({ ...data, [collection.key]: list });
                   setEditing(0);
                   setFilter("");
@@ -1094,7 +1131,52 @@ export default function AdminEditor({
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Adicionar {collection?.label.toLowerCase()}
+                {supportsGameFilter && gameFilter !== "todos"
+                  ? ` (${gameOptionLabels[gameFilter] ?? gameShortLabel(gameFilter)})`
+                  : ""}
               </button>
+
+              {supportsGameFilter ? (
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGameFilter("todos");
+                      setEditing(null);
+                    }}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      gameFilter === "todos"
+                        ? "bg-chrome text-primary"
+                        : "bg-canvas text-body hover:bg-primary-pale hover:text-ink"
+                    }`}
+                  >
+                    Todos ({rows.length})
+                  </button>
+                  {data.games.map((g) => {
+                    const slug = String(g.slug ?? "").trim();
+                    if (!slug) return null;
+                    const count = rows.filter((r) => String(r.game ?? "poe1") === slug).length;
+                    const active = gameFilter === slug;
+                    return (
+                      <button
+                        key={slug}
+                        type="button"
+                        onClick={() => {
+                          setGameFilter(slug);
+                          setEditing(null);
+                        }}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                          active
+                            ? "bg-chrome text-primary"
+                            : "bg-canvas text-body hover:bg-primary-pale hover:text-ink"
+                        }`}
+                      >
+                        {String(g.shortName ?? g.name ?? slug)} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
 
               {rows.length > 5 ? (
                 <div className="relative">
@@ -1127,6 +1209,11 @@ export default function AdminEditor({
                     onClick={() => setEditing(index)}
                     className="flex-1 truncate text-left text-sm font-medium text-ink"
                   >
+                    {supportsGameFilter && gameFilter === "todos" && row.game ? (
+                      <span className="mr-1.5 rounded bg-canvas-soft px-1.5 py-0.5 text-[10px] font-bold uppercase text-mute">
+                        {gameOptionLabels[String(row.game)] ?? gameShortLabel(String(row.game))}
+                      </span>
+                    ) : null}
                     {titleOf(row)}
                     <span className="ml-2 text-[11px] text-mute">{formatSubtitle(row)}</span>
                   </button>
@@ -1223,16 +1310,22 @@ export default function AdminEditor({
         </div>
       )}
 
-      {dirty ? (
+      {hasUnsaved ? (
         <div
           role="dialog"
-          aria-label="Alterações não salvas"
+          aria-label="Alterações não publicadas"
           className="fixed bottom-6 left-1/2 z-50 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center justify-between gap-4 rounded-2xl border border-on-chrome/15 bg-chrome px-5 py-3.5 text-on-chrome shadow-[0_24px_60px_-12px_rgba(14,15,12,0.55)]"
         >
-          <span className="flex items-center gap-2.5 whitespace-nowrap text-sm font-semibold text-on-chrome">
+          <span className="flex items-center gap-2.5 text-sm font-semibold text-on-chrome">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-warning" />
-            <span className="hidden sm:inline">Você tem alterações não salvas</span>
-            <span className="sm:hidden">Alterações não salvas</span>
+            <span className="hidden sm:inline">
+              {dirtyTabs.length > 1
+                ? `${dirtyTabs.map((k) => tabLabels[k]).join(" + ")} · 1 único deploy`
+                : "Alterações prontas · 1 deploy"}
+            </span>
+            <span className="sm:hidden">
+              {dirtyTabs.length > 1 ? `${dirtyTabs.length} abas · 1 deploy` : "Não publicado"}
+            </span>
           </span>
           <div className="flex shrink-0 items-center gap-2">
             <button
@@ -1250,7 +1343,7 @@ export default function AdminEditor({
               disabled={busy}
               className="btn btn-primary h-10 whitespace-nowrap px-5 text-sm disabled:opacity-50"
             >
-              {busy ? "Salvando…" : "Salvar alterações"}
+              {busy ? "Publicando…" : "Publicar alterações"}
             </button>
           </div>
         </div>

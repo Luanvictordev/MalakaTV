@@ -8,22 +8,13 @@ import AscendancyAvatar from "./AscendancyAvatar";
 import { BuildCard } from "./Cards";
 import { EASE_OUT_EXPO } from "./Motion";
 import TagSelect from "./TagSelect";
+import { getClassGroupsForGame } from "@/lib/classes";
 import { uniqueClasses, uniqueTags } from "@/lib/format";
 import type { Build } from "@/lib/types";
 
-const BASE_CLASSES: { label: string; ascendancies: string[] }[] = [
-  { label: "Witch", ascendancies: ["Elementalist", "Necromancer", "Occultist"] },
-  { label: "Shadow", ascendancies: ["Assassin", "Saboteur", "Trickster"] },
-  { label: "Ranger", ascendancies: ["Deadeye", "Pathfinder", "Warden"] },
-  { label: "Duelist", ascendancies: ["Champion", "Gladiator", "Slayer"] },
-  { label: "Marauder", ascendancies: ["Berserker", "Chieftain", "Juggernaut"] },
-  { label: "Templar", ascendancies: ["Guardian", "Hierophant", "Inquisitor"] },
-  { label: "Scion", ascendancies: ["Ascendant"] },
-];
-
 const INITIAL_BUILD_LIMIT = 9;
 
-export default function BuildsExplorer({ builds }: { builds: Build[] }) {
+export default function BuildsExplorer({ builds, game = "poe1" }: { builds: Build[]; game?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -106,9 +97,10 @@ export default function BuildsExplorer({ builds }: { builds: Build[] }) {
   }, [builds]);
 
   const groupedClasses = useMemo(() => {
+    const baseClasses = getClassGroupsForGame(game);
     const available = new Set(classes);
     const assigned = new Set<string>();
-    const groups = BASE_CLASSES.map((group) => {
+    const groups = baseClasses.map((group) => {
       const items = group.ascendancies.filter((name) => available.has(name));
       items.forEach((name) => assigned.add(name));
       return { label: group.label, items };
@@ -119,7 +111,7 @@ export default function BuildsExplorer({ builds }: { builds: Build[] }) {
       groups.push({ label: "Outras", items: others });
     }
     return groups;
-  }, [classes]);
+  }, [classes, game]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -255,7 +247,7 @@ export default function BuildsExplorer({ builds }: { builds: Build[] }) {
                             dimmed ? "opacity-50 grayscale group-hover:opacity-100 group-hover:grayscale-0" : ""
                           }`}
                         >
-                          <AscendancyAvatar name={option} className="h-9 w-9" />
+                          <AscendancyAvatar name={option} game={game} className="h-9 w-9" />
                         </div>
                         <span className="w-full truncate text-[11px] font-semibold">{option}</span>
                         <span

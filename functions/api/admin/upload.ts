@@ -32,7 +32,14 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
   const name = `${slugify(original) || "imagem"}-${Date.now().toString(36)}.${ext}`;
 
   try {
-    await writeRepoBase64(env, `public/media/${name}`, base64, `content: envia imagem ${name} pelo painel`);
+    // [skip ci] evita gastar um build/deploy do Cloudflare Pages a cada upload de print;
+    // o deploy único acontece quando o Malaka clicar em "Publicar alterações".
+    await writeRepoBase64(
+      env,
+      `public/media/${name}`,
+      base64,
+      `content: envia imagem ${name} pelo painel [skip ci]`,
+    );
     return json({ url: `/media/${name}` });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Falha ao enviar." }, 500);

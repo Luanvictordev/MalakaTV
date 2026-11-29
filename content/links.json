@@ -110,7 +110,7 @@
     "description": "Boss tracker: mostra a hora dos bosses do jogo e se estão disponíveis agora."
   },
   {
-    "url": "https://www.filterblade.xyz/?game=Poe1",
+    "url": "https://www.filterblade.xyz/",
     "game": "Ambos",
     "logo": "/logos/filterblade-xyz.png",
     "name": "FilterBlade",
@@ -135,5 +135,77 @@
     "category": "Builds",
     "logoInvert": false,
     "description": "Compilado de builds com Path of Building de vários criadores — bom pra comparar versões e orçamentos."
+  },
+  {
+    "url": "https://vaal.tools/",
+    "game": "PoE 2",
+    "logo": "/logos/vaal-tools.png",
+    "name": "vaal.tools",
+    "category": "Overlays e ferramentas",
+    "logoInvert": false,
+    "description": "Database rápido de PoE 2 com busca instantânea de gemas, ascendancies, passivas, uniques, mods e novidades da 1.0."
+  },
+  {
+    "url": "https://poe2db.tw/us/",
+    "game": "PoE 2",
+    "logo": "",
+    "name": "PoE2DB",
+    "category": "Overlays e ferramentas",
+    "logoInvert": false,
+    "description": "Banco de dados completo do Path of Exile 2: itens, mods de craft, bosses, gemas e árvore de passivas."
+  },
+  {
+    "url": "https://poe.ninja/poe2/builds",
+    "game": "PoE 2",
+    "logo": "/logos/poe-ninja.png",
+    "name": "poe.ninja — PoE 2",
+    "category": "Builds",
+    "logoInvert": false,
+    "description": "Veja as builds do meta, rankings por ascendancy e preços de economia no Path of Exile 2."
+  },
+  {
+    "url": "https://pathofbuilding.community/",
+    "game": "PoE 2",
+    "logo": "",
+    "name": "Path of Building 2",
+    "category": "Builds",
+    "logoInvert": false,
+    "description": "Planejador da comunidade pra montar, simular DPS/defesas e importar builds de Path of Exile 2."
+  },
+  {
+    "url": "https://kvan7.github.io/Exiled-Exchange-2/downloading",
+    "game": "PoE 2",
+    "logo": "",
+    "name": "Exiled Exchange 2",
+    "category": "Comércio e economia",
+    "logoInvert": false,
+    "description": "Overlay de price check dentro do jogo pro PoE 2 — funciona no mesmo estilo do Awakened PoE Trade."
+  },
+  {
+    "url": "https://www.pathofexile.com/trade2",
+    "game": "PoE 2",
+    "logo": "/logos/br-pathofexile-com.png",
+    "name": "Trade Oficial — PoE 2",
+    "category": "Comércio e economia",
+    "logoInvert": false,
+    "description": "Site oficial de trocas do Path of Exile 2 pra buscar itens, waystones e currency direto da GGG."
+  },
+  {
+    "url": "https://maxroll.gg/poe2",
+    "game": "PoE 2",
+    "logo": "",
+    "name": "Maxroll — PoE 2",
+    "category": "Builds",
+    "logoInvert": false,
+    "description": "Planners, guias de campanha, tier lists e ferramentas de referência para Path of Exile 2."
+  },
+  {
+    "url": "https://mobalytics.gg/poe-2",
+    "game": "PoE 2",
+    "logo": "",
+    "name": "Mobalytics — PoE 2",
+    "category": "Builds",
+    "logoInvert": false,
+    "description": "Hub de builds de criadores com árvore de passivas, gemas e progressão de leveling no PoE 2."
   }
 ]

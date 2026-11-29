@@ -49,7 +49,7 @@ export const collections: CollectionDef[] = [
       { key: "className", label: "Classe / Ascendancy", type: "ascendancy", placeholder: "Trickster", half: true },
       { key: "name", label: "Nome da build", type: "text", placeholder: "Frost Blades Trickster" },
       { key: "videoId", label: "Vídeo do YouTube", type: "youtube", placeholder: "Cole o link do YouTube ou ID", half: true },
-      { key: "pobUrl", label: "Link do PoB (opcional)", type: "text", placeholder: "https://pobb.in/…", half: true },
+      { key: "pobUrl", label: "Link do PoB / Planner (opcional)", type: "text", placeholder: "https://pobb.in/… ou mobalytics.gg/…", half: true },
       { key: "note", label: "Resumo / comentário da build", type: "textarea" },
       { key: "tags", label: "Tags", type: "tags" },
       { key: "featured", label: "Destacar na capa da Home", type: "bool" },

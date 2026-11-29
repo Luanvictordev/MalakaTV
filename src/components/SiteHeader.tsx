@@ -13,6 +13,18 @@ export default async function SiteHeader() {
   ]);
 
   const gameMap = new Map(games.map((g) => [g.slug, g.shortName]));
+  const gameCounts = Object.fromEntries(
+    games.map((game) => {
+      const gameBuilds = builds.filter((b) => b.game === game.slug).length;
+      const gameGuias = guides.filter((g) => g.game === game.slug && g.kind === "guia").length;
+      const gameFarms = guides.filter((g) => g.game === game.slug && g.kind === "farm").length;
+      const gameTools = links.filter((l) => {
+        const g = l.game?.trim() || "Ambos";
+        return g === game.shortName || (g === "Ambos" && (game.slug === "poe1" || game.slug === "poe2"));
+      }).length;
+      return [game.slug, { builds: gameBuilds, guias: gameGuias, farms: gameFarms, tools: gameTools }];
+    }),
+  );
 
   const searchItems: SearchItem[] = [
     ...builds.map((build) => ({
@@ -76,6 +88,7 @@ export default async function SiteHeader() {
 
         <HeaderNav
           games={games}
+          gameCounts={gameCounts}
           discord={site.discord}
           youtube={site.youtube}
           handle={site.handle}

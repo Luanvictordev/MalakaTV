@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { ToolCard } from "./Cards";
@@ -15,10 +16,35 @@ function anchor(category: string) {
 const GAME_FILTERS = ["Todos", "PoE 1", "PoE 2"] as const;
 type GameFilter = (typeof GAME_FILTERS)[number];
 
+function parseGameParam(raw: string | null): GameFilter {
+  const norm = (raw ?? "").trim().toLowerCase().replace(/\s+/g, "");
+  if (norm === "poe1") return "PoE 1";
+  if (norm === "poe2") return "PoE 2";
+  return "Todos";
+}
+
 export default function ToolsExplorer({ links }: { links: LinkItem[] }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const [query, setQuery] = useState("");
-  const [selectedGame, setSelectedGame] = useState<GameFilter>("Todos");
+  const [selectedGame, setSelectedGame] = useState<GameFilter>(() =>
+    parseGameParam(searchParams.get("jogo")),
+  );
   const [activeCategory, setActiveCategory] = useState<string>("");
+
+  const updateGame = useCallback(
+    (next: GameFilter) => {
+      setSelectedGame(next);
+      const params = new URLSearchParams(searchParams.toString());
+      if (next === "Todos") params.delete("jogo");
+      else params.set("jogo", next);
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
   const categories = useMemo(() => [...new Set(links.map((item) => item.category))], [links]);
 
   const filtered = useMemo(() => {
@@ -105,7 +131,7 @@ export default function ToolsExplorer({ links }: { links: LinkItem[] }) {
                 <button
                   key={game}
                   type="button"
-                  onClick={() => setSelectedGame(game)}
+                  onClick={() => updateGame(game)}
                   aria-pressed={active}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                     active

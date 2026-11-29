@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import ToolsExplorer from "@/components/ToolsExplorer";
 import { getGames, getLinks, getSite } from "@/lib/content";
@@ -48,7 +49,9 @@ export default async function FerramentasPage() {
           Os sites e overlays essenciais pro seu gameplay — cada um explicado e com link direto.
         </p>
 
-        <ToolsExplorer links={links} />
+        <Suspense fallback={null}>
+          <ToolsExplorer links={links} />
+        </Suspense>
 
         <section className="mt-14">
           <div className="flex items-center gap-3">

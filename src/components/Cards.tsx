@@ -3,6 +3,7 @@ import AscendancyAvatar from "./AscendancyAvatar";
 import VideoThumb from "./VideoThumb";
 import ToolLogo from "./ToolLogo";
 import { atlasThumbPath } from "@/lib/atlasThumb";
+import { gameShortLabel } from "@/lib/classes";
 import { hostOf, slugify, youtubeWatch } from "@/lib/format";
 import type { Build, Guide, LinkItem } from "@/lib/types";
 
@@ -39,8 +40,8 @@ export function BuildWide({ build }: { build: Build }) {
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
         <span className="badge badge-neutral absolute left-3 top-3 bg-canvas/90 backdrop-blur">
-          {build.className ? <AscendancyAvatar name={build.className} className="h-4 w-4" /> : null}
-          {build.className || "PoE 1"}
+          {build.className ? <AscendancyAvatar name={build.className} game={build.game} className="h-4 w-4" /> : null}
+          {build.className || gameShortLabel(build.game)}
         </span>
         {build.tier ? <span className="badge badge-lime-solid absolute right-3 top-3">{build.tier}</span> : null}
       </div>
@@ -77,8 +78,8 @@ export function BuildRow({ build }: { build: Build }) {
       </div>
       <div className="min-w-0 pr-2">
         <div className="flex items-center gap-1.5">
-          {build.className ? <AscendancyAvatar name={build.className} className="h-4 w-4" /> : null}
-          <Meta>{build.className || "PoE 1"}</Meta>
+          {build.className ? <AscendancyAvatar name={build.className} game={build.game} className="h-4 w-4" /> : null}
+          <Meta>{build.className || gameShortLabel(build.game)}</Meta>
         </div>
         <p className="mt-1 truncate font-display text-base font-extrabold tracking-tight text-ink">
           {build.name}
@@ -103,8 +104,8 @@ export function BuildCard({ build }: { build: Build }) {
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
         <span className="badge badge-neutral absolute left-3 top-3 bg-canvas/90 backdrop-blur">
-          {build.className ? <AscendancyAvatar name={build.className} className="h-4 w-4" /> : null}
-          {build.className || "PoE 1"}
+          {build.className ? <AscendancyAvatar name={build.className} game={build.game} className="h-4 w-4" /> : null}
+          {build.className || gameShortLabel(build.game)}
         </span>
         {build.tier ? <span className="badge badge-lime-solid absolute right-3 top-3">{build.tier}</span> : null}
       </div>
@@ -128,7 +129,7 @@ export function BuildCard({ build }: { build: Build }) {
 function getGuideCover(guide: Guide): string | undefined {
   if (guide.image) return guide.image;
   if (guide.atlasImage) return guide.atlasImage;
-  if (!guide.videoId && guide.kind === "farm") {
+  if (!guide.videoId && guide.kind === "farm" && guide.game === "poe1") {
     return atlasThumbPath(guide);
   }
   return undefined;

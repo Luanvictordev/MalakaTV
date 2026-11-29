@@ -70,3 +70,72 @@ export function writeRepoText(env: Env, path: string, text: string, message: str
 export function writeRepoBase64(env: Env, path: string, base64: string, message: string) {
   return putFile(env, path, base64, message);
 }
+
+/** Grava vários arquivos de texto em um único commit atômico (gera apenas 1 deploy no Cloudflare Pages). */
+export async function writeRepoBatch(
+  env: Env,
+  files: { path: string; text: string }[],
+  message: string,
+): Promise<void> {
+  if (files.length === 0) return;
+  if (files.length === 1) {
+    await writeRepoText(env, files[0].path, files[0].text, message);
+    return;
+  }
+
+  const { token, repo, branch } = repoConfig(env);
+  const h = { ...headers(token), "content-type": "application/json" };
+
+  // 1. Pega o commit atual da branch
+  const refRes = await fetch(`${API}/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`, { headers: h });
+  if (!refRes.ok) throw new Error(`GitHub respondeu ${refRes.status} ao ler branch ${branch}.`);
+  const refData = (await refRes.json()) as { object: { sha: string } };
+  const headSha = refData.object.sha;
+
+  // 2. Pega a tree base desse commit
+  const commitRes = await fetch(`${API}/repos/${repo}/git/commits/${headSha}`, { headers: h });
+  if (!commitRes.ok) throw new Error(`GitHub respondeu ${commitRes.status} ao ler commit atual.`);
+  const commitData = (await commitRes.json()) as { tree: { sha: string } };
+  const baseTreeSha = commitData.tree.sha;
+
+  // 3. Cria uma nova tree com todos os arquivos alterados de uma vez
+  const treeRes = await fetch(`${API}/repos/${repo}/git/trees`, {
+    method: "POST",
+    headers: h,
+    body: JSON.stringify({
+      base_tree: baseTreeSha,
+      tree: files.map((file) => ({
+        path: file.path,
+        mode: "100644",
+        type: "blob",
+        content: file.text,
+      })),
+    }),
+  });
+  if (!treeRes.ok) throw new Error(`GitHub respondeu ${treeRes.status} ao montar pacote de arquivos.`);
+  const treeData = (await treeRes.json()) as { sha: string };
+
+  // 4. Cria 1 único commit apontando pra nova tree
+  const newCommitRes = await fetch(`${API}/repos/${repo}/git/commits`, {
+    method: "POST",
+    headers: h,
+    body: JSON.stringify({
+      message,
+      tree: treeData.sha,
+      parents: [headSha],
+    }),
+  });
+  if (!newCommitRes.ok) throw new Error(`GitHub respondeu ${newCommitRes.status} ao criar commit.`);
+  const newCommitData = (await newCommitRes.json()) as { sha: string };
+
+  // 5. Avança a branch para o novo commit
+  const updateRes = await fetch(`${API}/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, {
+    method: "PATCH",
+    headers: h,
+    body: JSON.stringify({ sha: newCommitData.sha, force: false }),
+  });
+  if (updateRes.status === 422 || updateRes.status === 409) {
+    throw new Error("O conteúdo mudou enquanto você editava. Recarregue o painel e tente de novo.");
+  }
+  if (!updateRes.ok) throw new Error(`GitHub respondeu ${updateRes.status} ao publicar alterações.`);
+}

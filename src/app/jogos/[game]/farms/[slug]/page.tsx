@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!guide || guide.kind !== "farm") return { title: "Farm não encontrado" };
   const game = (await getGame(guide.game)) ?? (await getGame(gameSlug));
   const description = guide.note || `Setup de farm ${guide.title} — guia de ${game?.name ?? "ARPG"}.`;
-  const ogAtlasThumb = atlasThumbPath(guide, "png");
+  const ogAtlasThumb = guide.game === "poe1" ? atlasThumbPath(guide, "png") : undefined;
   const thumb = guide.atlasImage || guide.image || (guide.videoId ? youtubeThumb(guide.videoId) : ogAtlasThumb);
 
   return {
@@ -62,11 +62,19 @@ export default async function FarmPage({ params }: Params) {
     .filter((item) => item.kind === "farm" && item.slug !== guide.slug)
     .slice(0, 4);
 
+  const isPoe1 = guide.game === "poe1";
+  const isPoe2 = guide.game === "poe2";
+  const tradeButtonLabel = isPoe2 ? "Trade das waystones" : "Trade dos mapas";
+  const regexLabel = isPoe2 ? "Regex de waystone" : "Regex do mapa";
+  const mapHintLabel = isPoe2 ? "Waystone recomendada" : "Mapa recomendado";
+  const leagueBadge =
+    game?.releaseLabel ||
+    (isPoe1 && site.leaguePatch ? `${site.leaguePatch} · ${site.leagueName}` : game?.shortName ?? "");
   const pageUrl = `${SITE_URL}/jogos/${guide.game}/farms/${guide.slug}`;
-  const atlasThumb = atlasThumbPath(guide);
+  const atlasThumb = isPoe1 ? atlasThumbPath(guide) : undefined;
   const thumbUrl = guide.atlasImage || guide.image || (guide.videoId ? youtubeThumb(guide.videoId) : atlasThumb);
   const setupImages = (guide.setupImages ?? []).filter(Boolean);
-  const decodedAtlas = guide.atlasUrl ? await resolveAtlasTreeUrl(guide.atlasUrl) : null;
+  const decodedAtlas = isPoe1 && guide.atlasUrl ? await resolveAtlasTreeUrl(guide.atlasUrl) : null;
 
   const jsonLd = [
     {
@@ -121,9 +129,7 @@ export default async function FarmPage({ params }: Params) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               {guide.metric ? <span className="badge badge-lime-solid">{guide.metric}</span> : null}
-              <span className="badge badge-neutral">
-                {site.leaguePatch} · {site.leagueName}
-              </span>
+              {leagueBadge ? <span className="badge badge-neutral">{leagueBadge}</span> : null}
             </div>
             <h1 className="mt-3 font-display text-[clamp(1.85rem,4.5vw,3rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-ink">
               {guide.title}
@@ -170,7 +176,7 @@ export default async function FarmPage({ params }: Params) {
                 rel="noreferrer"
                 className="btn btn-tertiary col-span-2 w-full px-3 sm:col-span-1 sm:w-auto sm:px-6"
               >
-                Trade dos mapas
+                {tradeButtonLabel}
                 <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
               </a>
             ) : null}
@@ -199,7 +205,7 @@ export default async function FarmPage({ params }: Params) {
             ) : null}
             {guide.mapHint ? (
               <div className="card-soft p-4">
-                <p className="eyebrow">Mapa / Waystone</p>
+                <p className="eyebrow">{mapHintLabel}</p>
                 <p className="mt-1 font-display text-base font-extrabold text-ink">{guide.mapHint}</p>
               </div>
             ) : null}
@@ -296,7 +302,7 @@ export default async function FarmPage({ params }: Params) {
           <section className="mt-8">
             <div className="card-soft flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 flex-1">
-                <p className="eyebrow">Regex do mapa</p>
+                <p className="eyebrow">{regexLabel}</p>
                 <p className="mt-2 overflow-x-auto rounded-xl border border-ink/10 bg-canvas px-3.5 py-2.5 font-mono text-xs text-ink sm:text-sm">
                   {guide.regex}
                 </p>
@@ -316,7 +322,7 @@ export default async function FarmPage({ params }: Params) {
           <section className="mt-8">
             <div className="card-soft flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 flex-1">
-                <p className="eyebrow">Trade dos mapas</p>
+                <p className="eyebrow">{tradeButtonLabel}</p>
                 <p className="mt-1 text-sm text-body">
                   Busca pronta no Trade com os modificadores necessários para esse farm.
                 </p>
@@ -407,7 +413,7 @@ export default async function FarmPage({ params }: Params) {
             rel="noreferrer"
             className="btn btn-tertiary btn-sm flex-1"
           >
-            Trade dos mapas
+            {tradeButtonLabel}
             <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </a>
         ) : guide.atlasUrl ? (
