@@ -1,6 +1,27 @@
 [
   {
     "game": "poe1",
+    "slug": "farm-de-ovos",
+    "kind": "guia",
+    "title": "farm de ovos",
+    "metric": "",
+    "note": "teste",
+    "videoId": "",
+    "videoTitle": "",
+    "pobUrl": "",
+    "image": "",
+    "atlasImage": "",
+    "atlasUrl": "",
+    "setupImages": [],
+    "regex": "",
+    "tradeUrl": "",
+    "setupNotes": "",
+    "investment": "",
+    "buildReq": "",
+    "mapHint": ""
+  },
+  {
+    "game": "poe1",
     "slug": "farm-de-xp",
     "kind": "farm",
     "title": "FARM DE XP ",
@@ -161,7 +182,7 @@
     "metric": "",
     "pobUrl": "",
     "videoId": "",
-    "atlasUrl": "Atlas dia 1: shrine + mapas  https://poedb.tw/us/atlas-skill-tree/AAAABgAAOOGLXNkKGfkA5Mxf6z5zEOGD3YXEbNRKDpF9fR0uu3EL_t6LGHX2LZP7zjd-DuJIANi1bX2IIuNwMlf3T3la2J5yL9SHZrVgIUwhH2buwbpMIcVgZweI-rJswbeH8rb63kOp8QW1fWB7Xbdafe-uUBcAAA==",
+    "atlasUrl": "https://poedb.tw/us/atlas-skill-tree/AAAABgAAOOGLXNkKGfkA5Mxf6z5zEOGD3YXEbNRKDpF9fR0uu3EL_t6LGHX2LZP7zjd-DuJIANi1bX2IIuNwMlf3T3la2J5yL9SHZrVgIUwhH2buwbpMIcVgZweI-rJswbeH8rb63kOp8QW1fWB7Xbdafe-uUBcAAA==",
     "videoTitle": ""
   },
   {
