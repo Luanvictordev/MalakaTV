@@ -19,7 +19,7 @@ function formatShortDate(iso: string): string {
 }
 
 const YT_CACHE_KEY = "malakatv_yt_feed_v1";
-const YT_CACHE_TTL_MS = 30 * 60 * 1000;
+const YT_CACHE_TTL_MS = 60 * 60 * 1000;
 
 export default function LatestVideosSection({
   initialVideos,
@@ -33,13 +33,13 @@ export default function LatestVideosSection({
   const [videos, setVideos] = useState<YoutubeFeedVideo[]>(initialVideos);
 
   useEffect(() => {
-    // Se o build estático foi gerado há menos de 30 min, não gasta nenhuma chamada de Function.
+    // Se o build estático foi gerado há menos de 1 hora, não gasta nenhuma chamada de Function.
     if (builtAt && Date.now() - builtAt < YT_CACHE_TTL_MS && initialVideos.length > 0) {
       return;
     }
 
     try {
-      const cachedRaw = sessionStorage.getItem(YT_CACHE_KEY);
+      const cachedRaw = localStorage.getItem(YT_CACHE_KEY);
       if (cachedRaw) {
         const cached = JSON.parse(cachedRaw) as { at: number; videos: YoutubeFeedVideo[] };
         if (Array.isArray(cached.videos) && cached.videos.length > 0 && Date.now() - cached.at < YT_CACHE_TTL_MS) {
@@ -48,7 +48,7 @@ export default function LatestVideosSection({
         }
       }
     } catch {
-      // sessionStorage indisponível
+      // localStorage indisponível
     }
 
     let active = true;
@@ -58,7 +58,7 @@ export default function LatestVideosSection({
         if (active && data?.ok && Array.isArray(data.videos) && data.videos.length > 0) {
           setVideos(data.videos);
           try {
-            sessionStorage.setItem(YT_CACHE_KEY, JSON.stringify({ at: Date.now(), videos: data.videos }));
+            localStorage.setItem(YT_CACHE_KEY, JSON.stringify({ at: Date.now(), videos: data.videos }));
           } catch {
             // ignora erro de quota
           }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, MessageSquare, MessageSquareOff, Radio, Tv } from "lucide-react";
+import { ExternalLink, MessageSquare, MessageSquareOff, Radio, Tv, X } from "lucide-react";
 import KickIcon from "./icons/KickIcon";
 import TwitchIcon from "./icons/TwitchIcon";
 
@@ -97,7 +97,7 @@ export default function LiveStreamSection({
   const channel = extractTwitchChannel(twitchUrl);
   const [status, setStatus] = useState<LiveStatus | null>(null);
   const [parentHost, setParentHost] = useState("");
-  const [forceOpen, setForceOpen] = useState(false);
+  const [playerOpen, setPlayerOpen] = useState(true);
   const [chatOpen, setChatOpen] = useState(true);
   const [isDark, setIsDark] = useState(false);
 
@@ -128,7 +128,7 @@ export default function LiveStreamSection({
   }, [channel]);
 
   const isLive = Boolean(status?.live);
-  const showEmbed = Boolean(parentHost) && (isLive || forceOpen);
+  const showEmbed = Boolean(parentHost) && playerOpen;
   const activeChannel = status?.channel || channel;
 
   const playerSrc = parentHost
@@ -168,23 +168,33 @@ export default function LiveStreamSection({
 
           <div className="flex flex-wrap items-center gap-2">
             {showEmbed ? (
-              <button
-                type="button"
-                onClick={() => setChatOpen((prev) => !prev)}
-                className="btn btn-tertiary btn-sm"
-              >
-                {chatOpen ? (
-                  <>
-                    <MessageSquareOff className="h-3.5 w-3.5" aria-hidden="true" />
-                    Ocultar chat
-                  </>
-                ) : (
-                  <>
-                    <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                    Mostrar chat
-                  </>
-                )}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setChatOpen((prev) => !prev)}
+                  className="btn btn-tertiary btn-sm"
+                >
+                  {chatOpen ? (
+                    <>
+                      <MessageSquareOff className="h-3.5 w-3.5" aria-hidden="true" />
+                      Ocultar chat
+                    </>
+                  ) : (
+                    <>
+                      <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                      Mostrar chat
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlayerOpen(false)}
+                  className="btn btn-tertiary btn-sm"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  Fechar player
+                </button>
+              </>
             ) : null}
             <a
               href={twitchUrl}
@@ -240,21 +250,21 @@ export default function LiveStreamSection({
           <div className="card-soft mt-5 flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
             <div className="flex items-start gap-3.5">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-canvas text-ink ring-1 ring-ink/10">
-                <Radio className="h-5 w-5 text-mute" aria-hidden="true" />
+                <Radio className={`h-5 w-5 ${isLive ? "text-red-500" : "text-mute"}`} aria-hidden="true" />
               </span>
               <div>
                 <p className="font-display text-base font-extrabold tracking-tight text-ink">
-                  O Malaka está offline no momento
+                  {isLive ? "Live em andamento na Twitch" : "Player minimizado"}
                 </p>
                 <p className="mt-0.5 text-sm text-body">
-                  Assim que a live começar na Twitch, o player com chat aparece aqui automaticamente.
+                  Clique ao lado pra reabrir o player da Twitch com chat direto aqui na página.
                 </p>
               </div>
             </div>
 
             <button
               type="button"
-              onClick={() => setForceOpen(true)}
+              onClick={() => setPlayerOpen(true)}
               className="btn btn-secondary btn-sm shrink-0"
             >
               <Tv className="h-3.5 w-3.5" aria-hidden="true" />
