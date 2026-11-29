@@ -1,15 +1,53 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
 import CustomSelect from "./CustomSelect";
 import { collections, siteFields, type Field, type CollectionKey } from "@/lib/adminSchema";
+import { buildAtlasGeometry, renderAtlasSvg, type AtlasGeometry, type RawAtlasJson } from "@/lib/atlasThumb";
 import { decodeAtlasTreePayload, extractAtlasPayloadFromUrl } from "@/lib/atlasTree";
 import { extractYoutubeId, slugify, youtubeThumb } from "@/lib/format";
 
 type Row = Record<string, unknown>;
 type Tab = CollectionKey | "site";
+
+// Imagem enviada vira commit e só aparece no site depois do rebuild (~2 min). Até lá o editor
+// mostra a cópia local, pra Malaka ver o que acabou de enviar.
+const uploadPreviews = new Map<string, string>();
+const previewSrc = (url: string) => uploadPreviews.get(url) ?? url;
+
+async function uploadImage(file: File): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Não consegui ler a imagem."));
+    reader.readAsDataURL(file);
+  });
+  const response = await fetch("/api/admin/upload", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      fileName: file.name,
+      contentType: file.type,
+      base64: dataUrl.slice(dataUrl.indexOf(",") + 1),
+    }),
+  });
+  const json = await response.json();
+  if (!response.ok) throw new Error(json.error || "Falha no upload");
+  uploadPreviews.set(json.url, dataUrl);
+  return json.url as string;
+}
+
+let atlasGeometryPromise: Promise<AtlasGeometry> | null = null;
+function loadAtlasGeometry(): Promise<AtlasGeometry> {
+  atlasGeometryPromise ??= fetch("/atlas/atlas-tree-3.30.json")
+    .then((response) => response.json() as Promise<RawAtlasJson>)
+    .then(buildAtlasGeometry);
+  atlasGeometryPromise.catch(() => {
+    atlasGeometryPromise = null;
+  });
+  return atlasGeometryPromise;
+}
 
 const ASCENDANCY_OPTIONS = [
   "Assassin",
@@ -69,7 +107,7 @@ function ImageField({ value, onChange }: { value: string; onChange: (value: stri
     <div className="flex flex-wrap items-start gap-3">
       {value ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={value} alt="" className="h-20 w-32 rounded-xl border border-ink/10 object-cover" />
+        <img src={previewSrc(value)} alt="" className="h-20 w-32 rounded-xl border border-ink/10 object-cover" />
       ) : (
         <div className="flex h-20 w-32 items-center justify-center rounded-xl border border-dashed border-ink/20 text-[11px] text-mute">
           sem foto
@@ -79,7 +117,7 @@ function ImageField({ value, onChange }: { value: string; onChange: (value: stri
         <input
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="/uploads/minha-foto.png"
+          placeholder="/media/minha-foto.png"
           className={inputClass}
         />
         <div className="flex items-center gap-2">
@@ -95,12 +133,7 @@ function ImageField({ value, onChange }: { value: string; onChange: (value: stri
                 setBusy(true);
                 setError("");
                 try {
-                  const form = new FormData();
-                  form.append("file", file);
-                  const response = await fetch("/api/admin/upload", { method: "POST", body: form });
-                  const json = await response.json();
-                  if (!response.ok) throw new Error(json.error || "Falha no upload");
-                  onChange(json.url);
+                  onChange(await uploadImage(file));
                 } catch (uploadError) {
                   setError(uploadError instanceof Error ? uploadError.message : "Falha no upload");
                 } finally {
@@ -144,7 +177,7 @@ function ImagesField({ value, onChange }: { value: string[]; onChange: (value: s
           {value.map((src, index) => (
             <div key={`${src}-${index}`} className="group relative overflow-hidden rounded-xl border border-ink/15 bg-canvas">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="aspect-video w-full object-cover" />
+              <img src={previewSrc(src)} alt="" className="aspect-video w-full object-cover" />
               <div className="flex items-center justify-between gap-1 border-t border-ink/10 px-2 py-1">
                 <span className="text-[11px] font-medium text-mute">Print {index + 1}</span>
                 <div className="flex items-center gap-1">
@@ -205,12 +238,7 @@ function ImagesField({ value, onChange }: { value: string[]; onChange: (value: s
               try {
                 const uploaded: string[] = [];
                 for (const file of files) {
-                  const form = new FormData();
-                  form.append("file", file);
-                  const response = await fetch("/api/admin/upload", { method: "POST", body: form });
-                  const json = await response.json();
-                  if (!response.ok) throw new Error(json.error || "Falha no upload");
-                  uploaded.push(json.url);
+                  uploaded.push(await uploadImage(file));
                 }
                 onChange([...value, ...uploaded]);
               } catch (uploadError) {
@@ -433,8 +461,31 @@ function SpotlightField({
 type AtlasCheckState =
   | { status: "empty" }
   | { status: "loading" }
-  | { status: "valid"; count: number }
+  | { status: "valid"; count: number; hashes: string[] }
   | { status: "external" };
+
+function AtlasPreview({ hashes }: { hashes: string[] }) {
+  const [geometry, setGeometry] = useState<AtlasGeometry | null>(null);
+  useEffect(() => {
+    let active = true;
+    loadAtlasGeometry()
+      .then((geo) => active && setGeometry(geo))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const src = useMemo(
+    () => (geometry ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderAtlasSvg(geometry, hashes))}` : ""),
+    [geometry, hashes],
+  );
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src || undefined} alt="" className="h-12 w-20 shrink-0 rounded-lg border border-ink/10 bg-[#141414] object-cover" />
+  );
+}
 
 function useAtlasResolution(rawUrl: string): AtlasCheckState {
   const trimmed = rawUrl.trim();
@@ -444,9 +495,9 @@ function useAtlasResolution(rawUrl: string): AtlasCheckState {
     [target],
   );
 
-  const [asyncState, setAsyncState] = useState<{ url: string; count: number | null }>({
+  const [asyncState, setAsyncState] = useState<{ url: string; hashes: string[] | null }>({
     url: "",
-    count: null,
+    hashes: null,
   });
 
   useEffect(() => {
@@ -455,18 +506,18 @@ function useAtlasResolution(rawUrl: string): AtlasCheckState {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/atlas/resolve?url=${encodeURIComponent(trimmed)}`, {
+        const res = await fetch(`/api/admin/atlas-resolve?url=${encodeURIComponent(trimmed)}`, {
           signal: controller.signal,
         });
         const json = await res.json();
         if (!active) return;
         setAsyncState({
           url: trimmed,
-          count: json.ok && typeof json.count === "number" ? json.count : 0,
+          hashes: json.ok && Array.isArray(json.hashes) ? (json.hashes as string[]) : [],
         });
       } catch {
         if (!active) return;
-        setAsyncState({ url: trimmed, count: 0 });
+        setAsyncState({ url: trimmed, hashes: [] });
       }
     }, 250);
 
@@ -478,10 +529,12 @@ function useAtlasResolution(rawUrl: string): AtlasCheckState {
   }, [target, trimmed]);
 
   if (!trimmed) return { status: "empty" };
-  if (syncDecoded) return { status: "valid", count: syncDecoded.hashes.length };
+  if (syncDecoded) return { status: "valid", count: syncDecoded.hashes.length, hashes: syncDecoded.hashes };
   if (target?.kind === "poeplanner-short") {
-    if (asyncState.url !== trimmed || asyncState.count === null) return { status: "loading" };
-    return asyncState.count > 0 ? { status: "valid", count: asyncState.count } : { status: "external" };
+    if (asyncState.url !== trimmed || asyncState.hashes === null) return { status: "loading" };
+    return asyncState.hashes.length > 0
+      ? { status: "valid", count: asyncState.hashes.length, hashes: asyncState.hashes }
+      : { status: "external" };
   }
   return { status: "external" };
 }
@@ -531,12 +584,7 @@ function AtlasField({
 
       {resolution.status === "valid" ? (
         <div className="flex items-center gap-3 rounded-xl border border-positive-deep/20 bg-primary-pale/55 p-2 text-xs text-positive-deep">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/api/atlas/thumb?url=${encodeURIComponent(value.trim())}`}
-            alt=""
-            className="h-12 w-20 shrink-0 rounded-lg border border-ink/10 bg-[#141414] object-cover"
-          />
+          <AtlasPreview hashes={resolution.hashes} />
           <div className="min-w-0">
             <p className="font-semibold">
               ✓ {resolution.count} pontos · Tree interativa e capa geradas automaticamente
@@ -770,7 +818,6 @@ export default function AdminEditor({
 }: {
   initial: { games: Row[]; builds: Row[]; guias: Row[]; links: Row[]; site: Row };
 }) {
-  const router = useRouter();
   const [tab, setTab] = useState<Tab>("builds");
   const [savedSnapshot, setSavedSnapshot] = useState(initial);
   const [data, setData] = useState(initial);
@@ -816,12 +863,7 @@ export default function AdminEditor({
       if (!response.ok) throw new Error(json.error || "Falha ao salvar");
       setSavedSnapshot(data);
       setDirty(false);
-      setStatus(
-        json.storage === "netlify"
-          ? "Salvo — já está no ar."
-          : "Salvo nos arquivos locais. Faça commit pra publicar.",
-      );
-      router.refresh();
+      setStatus("Salvo! O site público atualiza em cerca de 2 minutos.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Falha ao salvar");
     } finally {

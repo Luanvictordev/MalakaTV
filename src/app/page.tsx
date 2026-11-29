@@ -18,7 +18,6 @@ import {
 } from "@/components/Cards";
 import { getBuilds, getGames, getGuides, getLinks, getSite } from "@/lib/content";
 
-export const revalidate = 3600;
 
 export default async function HomePage() {
   const site = await getSite();
@@ -130,44 +129,48 @@ export default async function HomePage() {
       </section>
 
       {/* guias */}
-      <section className="bg-canvas-soft pb-10 sm:pb-16">
-        <div className="mx-auto max-w-[1200px] px-5">
-          <div className="rule mb-8 sm:mb-12" />
-          <SectionTitle
-            eyebrow={site.guidesEyebrow || "Comece por aqui"}
-            title={site.guidesTitle || "Guias pra começar bem"}
-            description={site.guidesDescription || `Os guias essenciais pra começar bem no ${activeGame.shortName}.`}
-            action={{ label: "Ver guias →", href: `/jogos/${activeGame.slug}#guias` }}
-          />
-          <StaggerGroup className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-2">
-            {guideCards.map((guide) => (
-              <StaggerItem key={guide.slug} className="flex min-w-0 [&>*]:w-full">
-                <GuideCard guide={guide} large />
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
-        </div>
-      </section>
+      {guideCards.length > 0 ? (
+        <section className="bg-canvas-soft pb-10 sm:pb-16">
+          <div className="mx-auto max-w-[1200px] px-5">
+            <div className="rule mb-8 sm:mb-12" />
+            <SectionTitle
+              eyebrow={site.guidesEyebrow || "Comece por aqui"}
+              title={site.guidesTitle || "Guias pra começar bem"}
+              description={site.guidesDescription || `Os guias essenciais pra começar bem no ${activeGame.shortName}.`}
+              action={{ label: "Ver guias →", href: `/jogos/${activeGame.slug}#guias` }}
+            />
+            <StaggerGroup className="mt-6 grid gap-4 sm:mt-8 md:grid-cols-2">
+              {guideCards.map((guide) => (
+                <StaggerItem key={guide.slug} className="flex min-w-0 [&>*]:w-full">
+                  <GuideCard guide={guide} large />
+                </StaggerItem>
+              ))}
+            </StaggerGroup>
+          </div>
+        </section>
+      ) : null}
 
       {/* farms */}
-      <section className="bg-canvas-soft pb-10 sm:pb-16">
-        <div className="mx-auto max-w-[1200px] px-5">
-          <Reveal>
-            <div className="card p-5 sm:p-7">
-              <SectionTitle
-                eyebrow={site.farmsEyebrow || "Economia"}
-                title={site.farmsTitle || "FARMs que pagam"}
-                description={site.farmsDescription || "Farms seguros e rentáveis pra evoluir rápido."}
-              />
-              <div className="mt-3">
-                {farms.map((farm) => (
-                  <FarmRow key={farm.slug} guide={farm} />
-                ))}
+      {farms.length > 0 ? (
+        <section className="bg-canvas-soft pb-10 sm:pb-16">
+          <div className="mx-auto max-w-[1200px] px-5">
+            <Reveal>
+              <div className="card p-5 sm:p-7">
+                <SectionTitle
+                  eyebrow={site.farmsEyebrow || "Economia"}
+                  title={site.farmsTitle || "FARMs que pagam"}
+                  description={site.farmsDescription || "Farms seguros e rentáveis pra evoluir rápido."}
+                />
+                <div className="mt-3">
+                  {farms.map((farm) => (
+                    <FarmRow key={farm.slug} guide={farm} />
+                  ))}
+                </div>
               </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+            </Reveal>
+          </div>
+        </section>
+      ) : null}
 
       {/* ferramentas */}
       <section className="bg-canvas py-10 sm:py-16">

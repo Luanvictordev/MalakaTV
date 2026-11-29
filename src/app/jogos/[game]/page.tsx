@@ -10,7 +10,6 @@ import { getBuilds, getGame, getGames, getGuides, getSite } from "@/lib/content"
 
 type Params = { params: Promise<{ game: string }> };
 
-export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return (await getGames()).map((game) => ({ game: game.slug }));

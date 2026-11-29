@@ -11,7 +11,6 @@ import { SITE_URL } from "@/lib/seo";
 
 type Params = { params: Promise<{ game: string; slug: string }> };
 
-export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return (await getBuilds()).map((build) => ({ game: build.game, slug: build.slug }));
@@ -169,7 +168,11 @@ export default async function BuildPage({ params }: Params) {
           </div>
         </header>
 
-        {build.note ? <p className="mt-4 max-w-2xl text-lg leading-relaxed text-body">{build.note}</p> : null}
+        {build.note ? (
+          <p className="mt-4 max-w-2xl whitespace-pre-line break-words text-lg leading-relaxed text-body">
+            {build.note}
+          </p>
+        ) : null}
 
         {build.budget || build.focus || build.playstyle ? (
           <div className="mt-5 grid gap-3 sm:grid-cols-3">

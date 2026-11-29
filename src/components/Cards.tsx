@@ -2,6 +2,7 @@ import Link from "next/link";
 import AscendancyAvatar from "./AscendancyAvatar";
 import VideoThumb from "./VideoThumb";
 import ToolLogo from "./ToolLogo";
+import { atlasThumbPath } from "@/lib/atlasThumb";
 import { hostOf, slugify, youtubeWatch } from "@/lib/format";
 import type { Build, Guide, LinkItem } from "@/lib/types";
 
@@ -128,7 +129,7 @@ function getGuideCover(guide: Guide): string | undefined {
   if (guide.image) return guide.image;
   if (guide.atlasImage) return guide.atlasImage;
   if (!guide.videoId && guide.kind === "farm") {
-    return `/api/atlas/thumb${guide.atlasUrl ? `?url=${encodeURIComponent(guide.atlasUrl)}` : ""}`;
+    return atlasThumbPath(guide);
   }
   return undefined;
 }

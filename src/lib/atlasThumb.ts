@@ -1,9 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
-import { createElement } from "react";
-import { ImageResponse } from "next/og";
-import { resolveAtlasTreeUrl } from "@/lib/atlasTree";
-import bundledAtlasTree from "../../../../../public/atlas/atlas-tree-3.30.json";
+// Geometria e SVG da miniatura da Atlas Tree. Sem fs/Node: roda no build (rota
+// /atlas-thumb/[file]) e no navegador (prévia do editor do /admin).
+import type { Guide } from "./types";
 
 type RawNode = {
   isNotable?: boolean;
@@ -25,7 +22,7 @@ type RawGroup = {
   nodes: string[];
 };
 
-type RawAtlasJson = {
+export type RawAtlasJson = {
   min_x: number;
   min_y: number;
   max_x: number;
@@ -51,7 +48,7 @@ type ThumbConnection = {
   pathSegment: string;
 };
 
-type CachedAtlasGeometry = {
+export type AtlasGeometry = {
   nodes: ThumbNode[];
   nodesById: Record<string, ThumbNode>;
   connections: ThumbConnection[];
@@ -59,7 +56,19 @@ type CachedAtlasGeometry = {
   bounds: { minX: number; minY: number; maxX: number; maxY: number };
 };
 
-let cachedGeometry: CachedAtlasGeometry | null = null;
+/** Arquivo gerado no build pra cada farm sem vídeo/imagem; sem tree, todos dividem o "default". */
+export function atlasThumbName(guide: Pick<Guide, "slug" | "atlasUrl">): string {
+  return guide.atlasUrl ? guide.slug : "default";
+}
+
+export function atlasThumbPath(guide: Pick<Guide, "slug" | "atlasUrl">, format: "svg" | "png" = "svg"): string {
+  return `/atlas-thumb/${atlasThumbName(guide)}.${format}`;
+}
+
+/** Farm que cai no fallback da miniatura gerada (sem vídeo, imagem nem print do atlas). */
+export function needsAtlasThumb(guide: Pick<Guide, "kind" | "videoId" | "image" | "atlasImage">): boolean {
+  return guide.kind === "farm" && !guide.videoId && !guide.image && !guide.atlasImage;
+}
 
 function buildOrbitAngles(skillsPerOrbit: number[]): number[][] {
   return skillsPerOrbit.map((count) => {
@@ -79,17 +88,7 @@ function buildOrbitAngles(skillsPerOrbit: number[]): number[][] {
   });
 }
 
-function getGeometry(): CachedAtlasGeometry {
-  if (cachedGeometry) return cachedGeometry;
-
-  let raw: RawAtlasJson;
-  try {
-    const jsonPath = path.join(process.cwd(), "public", "atlas", "atlas-tree-3.30.json");
-    raw = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as RawAtlasJson;
-  } catch {
-    raw = bundledAtlasTree as unknown as RawAtlasJson;
-  }
-
+export function buildAtlasGeometry(raw: RawAtlasJson): AtlasGeometry {
   const orbitAngles = buildOrbitAngles(raw.constants.skillsPerOrbit);
   const orbitRadii = raw.constants.orbitRadii;
   const skillsPerOrbit = raw.constants.skillsPerOrbit;
@@ -179,17 +178,16 @@ function getGeometry(): CachedAtlasGeometry {
     nodesById[id] = computed;
   }
 
-  cachedGeometry = {
+  return {
     nodes,
     nodesById,
     connections,
     baseHashes: (raw.nodes.root?.out ?? []).map(String),
     bounds: { minX, minY, maxX, maxY },
   };
-  return cachedGeometry;
 }
 
-function computeViewBox(geo: CachedAtlasGeometry, activeIds: Set<string>) {
+function computeViewBox(geo: AtlasGeometry, activeIds: Set<string>) {
   const aspect = 16 / 9;
 
   if (activeIds.size > 0) {
@@ -243,13 +241,8 @@ function computeViewBox(geo: CachedAtlasGeometry, activeIds: Set<string>) {
   };
 }
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const url = searchParams.get("url")?.trim() ?? "";
-
-  const geo = getGeometry();
-  const decoded = url ? await resolveAtlasTreeUrl(url) : null;
-  const allocatedSet = new Set(decoded?.hashes ?? []);
+export function renderAtlasSvg(geo: AtlasGeometry, hashes: string[]): string {
+  const allocatedSet = new Set(hashes);
   const activeHashSet = new Set(allocatedSet);
   if (allocatedSet.size > 0) {
     for (const base of geo.baseHashes) activeHashSet.add(base);
@@ -295,7 +288,7 @@ export async function GET(request: Request) {
   const ring1 = Math.round(vb.h * 0.28);
   const ring2 = Math.round(vb.h * 0.46);
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}">
   <defs>
     <radialGradient id="atlas-bg" cx="50%" cy="50%" r="70%">
       <stop offset="0%" stop-color="#202329"/>
@@ -315,32 +308,4 @@ export async function GET(request: Request) {
   }
   <g>${activeCircles.join("")}</g>
 </svg>`;
-
-  if (searchParams.get("format") === "png") {
-    const dataUrl = `data:image/svg+xml;base64,${Buffer.from(svg, "utf8").toString("base64")}`;
-    return new ImageResponse(
-      createElement("img", {
-        src: dataUrl,
-        alt: "",
-        width: 1280,
-        height: 720,
-        style: { width: "1280px", height: "720px" },
-      }),
-      {
-        width: 1280,
-        height: 720,
-        headers: {
-          "Content-Type": "image/png",
-          "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800",
-        },
-      },
-    );
-  }
-
-  return new Response(svg, {
-    headers: {
-      "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800",
-    },
-  });
 }

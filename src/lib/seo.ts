@@ -1,2 +1,2 @@
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://malakatv.netlify.app";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://malakatv.pages.dev";

@@ -8,13 +8,13 @@ import { FarmRow } from "@/components/Cards";
 import AtlasTreeViewer from "@/components/AtlasTreeViewer";
 import SetupNotes from "@/components/SetupNotes";
 import ZoomableImage from "@/components/ZoomableImage";
+import { atlasThumbPath } from "@/lib/atlasThumb";
 import { resolveAtlasTreeUrl } from "@/lib/atlasTree";
 import { getGame, getGuide, getGuides, getSite, youtubeThumb, youtubeWatch } from "@/lib/content";
 import { SITE_URL } from "@/lib/seo";
 
 type Params = { params: Promise<{ game: string; slug: string }> };
 
-export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return (await getGuides())
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!guide || guide.kind !== "farm") return { title: "Farm não encontrado" };
   const game = (await getGame(guide.game)) ?? (await getGame(gameSlug));
   const description = guide.note || `Setup de farm ${guide.title} — guia de ${game?.name ?? "ARPG"}.`;
-  const ogAtlasThumb = `/api/atlas/thumb?format=png${guide.atlasUrl ? `&url=${encodeURIComponent(guide.atlasUrl)}` : ""}`;
+  const ogAtlasThumb = atlasThumbPath(guide, "png");
   const thumb = guide.atlasImage || guide.image || (guide.videoId ? youtubeThumb(guide.videoId) : ogAtlasThumb);
 
   return {
@@ -63,7 +63,7 @@ export default async function FarmPage({ params }: Params) {
     .slice(0, 4);
 
   const pageUrl = `${SITE_URL}/jogos/${guide.game}/farms/${guide.slug}`;
-  const atlasThumb = `/api/atlas/thumb${guide.atlasUrl ? `?url=${encodeURIComponent(guide.atlasUrl)}` : ""}`;
+  const atlasThumb = atlasThumbPath(guide);
   const thumbUrl = guide.atlasImage || guide.image || (guide.videoId ? youtubeThumb(guide.videoId) : atlasThumb);
   const setupImages = (guide.setupImages ?? []).filter(Boolean);
   const decodedAtlas = guide.atlasUrl ? await resolveAtlasTreeUrl(guide.atlasUrl) : null;
@@ -135,7 +135,7 @@ export default async function FarmPage({ params }: Params) {
                 href={youtubeWatch(guide.videoId)}
                 target="_blank"
                 rel="noreferrer"
-                className={`btn btn-primary w-full px-3 sm:w-auto sm:px-6 ${guide.atlasUrl ? "col-span-2 sm:col-span-1" : ""}`}
+                className={`btn btn-primary w-full px-3 sm:w-auto sm:px-6 ${guide.atlasUrl || guide.tradeUrl ? "col-span-2 sm:col-span-1" : ""}`}
               >
                 <YoutubeIcon className="h-4 w-4 shrink-0" />
                 Abrir no YouTube
@@ -163,10 +163,25 @@ export default async function FarmPage({ params }: Params) {
                 </a>
               </>
             ) : null}
+            {guide.tradeUrl ? (
+              <a
+                href={guide.tradeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-tertiary col-span-2 w-full px-3 sm:col-span-1 sm:w-auto sm:px-6"
+              >
+                Trade dos mapas
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+              </a>
+            ) : null}
           </div>
         </header>
 
-        {guide.note ? <p className="mt-4 max-w-2xl text-lg leading-relaxed text-body">{guide.note}</p> : null}
+        {guide.note ? (
+          <p className="mt-4 max-w-2xl whitespace-pre-line break-words text-lg leading-relaxed text-body">
+            {guide.note}
+          </p>
+        ) : null}
 
         {guide.investment || guide.buildReq || guide.mapHint ? (
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -297,6 +312,28 @@ export default async function FarmPage({ params }: Params) {
           </section>
         ) : null}
 
+        {guide.tradeUrl ? (
+          <section className="mt-8">
+            <div className="card-soft flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <p className="eyebrow">Trade dos mapas</p>
+                <p className="mt-1 text-sm text-body">
+                  Busca pronta no Trade com os modificadores necessários para esse farm.
+                </p>
+              </div>
+              <a
+                href={guide.tradeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-secondary shrink-0"
+              >
+                Abrir no Trade
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+              </a>
+            </div>
+          </section>
+        ) : null}
+
         {guide.setupNotes ? (
           <section className="mt-8">
             <div className="card-soft p-6 sm:p-8">
@@ -363,6 +400,16 @@ export default async function FarmPage({ params }: Params) {
             variant="tertiary"
             className="btn-sm flex-1"
           />
+        ) : guide.tradeUrl ? (
+          <a
+            href={guide.tradeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-tertiary btn-sm flex-1"
+          >
+            Trade dos mapas
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </a>
         ) : guide.atlasUrl ? (
           <CopyLinkButton
             text={guide.atlasUrl}

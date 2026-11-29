@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { getBuilds, getGames, getGuides } from "@/lib/content";
 import { SITE_URL } from "@/lib/seo";
 
+export const dynamic = "force-static";
+
 const baseUrl = SITE_URL;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
