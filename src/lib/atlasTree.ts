@@ -1,3 +1,5 @@
+import { cleanExternalUrl } from "./format";
+
 export type DecodedAtlasTree = {
   hashes: string[];
   masteryEffects: Record<string, number>;
@@ -37,8 +39,9 @@ function base64UrlToBytes(input: string): Uint8Array | null {
 }
 
 export function extractAtlasPayloadFromUrl(input: string): AtlasPayloadTarget | null {
-  const trimmed = input.trim();
-  if (!trimmed) return null;
+  const raw = input.trim();
+  if (!raw) return null;
+  const trimmed = /https?:\/\//i.test(raw) ? cleanExternalUrl(raw) || raw : raw;
 
   if (!trimmed.includes("/") && !trimmed.includes("://")) {
     return EMPTY_SEGMENTS.has(trimmed.toLowerCase())

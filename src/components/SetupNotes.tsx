@@ -1,4 +1,40 @@
+import { Fragment } from "react";
 import { AlertTriangle, Lightbulb } from "lucide-react";
+import { cleanExternalUrl, hostOf } from "@/lib/format";
+
+const INLINE_URL_RE = /(https?:\/\/[^\s"'<>]+)/gi;
+
+function renderInlineText(text: string) {
+  const parts = text.split(INLINE_URL_RE);
+  if (parts.length === 1) return text;
+
+  return parts.map((part, idx) => {
+    if (idx % 2 === 1) {
+      const trailingMatch = part.match(/[),.;]+$/);
+      const trailing = trailingMatch ? trailingMatch[0] : "";
+      const rawUrl = trailing ? part.slice(0, -trailing.length) : part;
+      const clean = cleanExternalUrl(rawUrl);
+      if (clean) {
+        const label = hostOf(clean) || clean;
+        return (
+          <Fragment key={idx}>
+            <a
+              href={clean}
+              target="_blank"
+              rel="noreferrer"
+              title={clean}
+              className="font-semibold text-ink underline decoration-ink/35 underline-offset-2 transition-colors hover:decoration-ink"
+            >
+              {label} ↗
+            </a>
+            {trailing}
+          </Fragment>
+        );
+      }
+    }
+    return <Fragment key={idx}>{part}</Fragment>;
+  });
+}
 
 type Block =
   | { type: "heading"; text: string }
@@ -121,7 +157,7 @@ export default function SetupNotes({ text }: { text: string }) {
   const blocks = parseSetupNotes(text);
 
   return (
-    <div className="space-y-4 text-[15px] leading-relaxed text-body">
+    <div className="space-y-4 break-words text-[15px] leading-relaxed text-body">
       {blocks.map((block, index) => {
         if (block.type === "heading") {
           return (
@@ -150,9 +186,9 @@ export default function SetupNotes({ text }: { text: string }) {
               ) : (
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               )}
-              <p className="text-sm leading-relaxed">
+              <p className="min-w-0 text-sm leading-relaxed">
                 <span className="font-display font-bold capitalize">{block.label}: </span>
-                <span className="text-body">{block.text}</span>
+                <span className="text-body">{renderInlineText(block.text)}</span>
               </p>
             </div>
           );
@@ -167,7 +203,7 @@ export default function SetupNotes({ text }: { text: string }) {
                     className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
                     aria-hidden="true"
                   />
-                  <span>{item}</span>
+                  <span className="min-w-0">{renderInlineText(item)}</span>
                 </li>
               ))}
             </ul>
@@ -185,7 +221,7 @@ export default function SetupNotes({ text }: { text: string }) {
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chrome font-display text-[11px] font-extrabold text-primary">
                     {itemIdx + 1}
                   </span>
-                  <span className="text-ink">{item}</span>
+                  <span className="min-w-0 text-ink">{renderInlineText(item)}</span>
                 </li>
               ))}
             </ol>
@@ -194,7 +230,7 @@ export default function SetupNotes({ text }: { text: string }) {
 
         return (
           <p key={index} className="whitespace-pre-line">
-            {block.text}
+            {renderInlineText(block.text)}
           </p>
         );
       })}

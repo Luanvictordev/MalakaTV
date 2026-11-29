@@ -44,6 +44,7 @@ export type Guide = {
   setupImages?: string[];
   setupNotes?: string;
   regex?: string;
+  tradeUrl?: string;
   investment?: string;
   buildReq?: string;
   mapHint?: string;

@@ -134,6 +134,14 @@ export const collections: CollectionDef[] = [
         onlyWhenKind: "farm",
       },
       {
+        key: "tradeUrl",
+        label: "Link do Trade — mapas / waystones (opcional)",
+        type: "text",
+        placeholder: "https://www.pathofexile.com/trade/search/…",
+        hint: "Aparece como botão clicável na página do farm, sem expor o link gigante. Redirects do YouTube são limpos automaticamente.",
+        onlyWhenKind: "farm",
+      },
+      {
         key: "setupNotes",
         label: "Passo a passo do setup (opcional)",
         type: "textarea",
@@ -194,6 +202,7 @@ export const collections: CollectionDef[] = [
       atlasUrl: "",
       setupImages: [],
       regex: "",
+      tradeUrl: "",
       setupNotes: "",
       investment: "",
       buildReq: "",

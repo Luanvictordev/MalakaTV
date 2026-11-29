@@ -49,6 +49,30 @@ export function hostOf(url: string): string {
   }
 }
 
+export function cleanExternalUrl(value?: string): string {
+  const raw = (value ?? "").trim();
+  if (!raw) return "";
+  const match = raw.match(/https?:\/\/[^\s"'<>]+/i);
+  const candidate = (match ? match[0] : raw).replace(/[),.;]+$/, "");
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    const host = parsed.hostname.replace(/^www\./, "");
+    if ((host === "youtube.com" || host === "m.youtube.com") && parsed.pathname === "/redirect") {
+      const target = parsed.searchParams.get("q")?.trim();
+      if (target) {
+        const targetUrl = new URL(target);
+        if (targetUrl.protocol === "http:" || targetUrl.protocol === "https:") {
+          return target;
+        }
+      }
+    }
+    return candidate;
+  } catch {
+    return "";
+  }
+}
+
 export function uniqueClasses(builds: Build[]): string[] {
   return [...new Set(builds.map((build) => build.className).filter(Boolean))].sort();
 }

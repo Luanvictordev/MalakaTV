@@ -1,5 +1,5 @@
 import { readCollection } from "./store";
-import { extractYoutubeId, slugify } from "./format";
+import { cleanExternalUrl, extractYoutubeId, slugify } from "./format";
 import type { Build, Game, Guide, LinkItem, SiteConfig } from "./types";
 
 export async function getSite(): Promise<SiteConfig> {
@@ -20,6 +20,7 @@ export async function getBuilds(game?: string): Promise<Build[]> {
     ...build,
     slug: build.slug?.trim() || slugify(build.name || "") || `build-${index + 1}`,
     videoId: extractYoutubeId(build.videoId) || build.videoId?.trim() || "",
+    pobUrl: cleanExternalUrl(build.pobUrl),
   }));
   return game ? builds.filter((build) => build.game === game) : builds;
 }
@@ -36,7 +37,8 @@ export async function getGuides(game?: string): Promise<Guide[]> {
       ...guide,
       slug: guide.slug?.trim() || slugify(guide.title || "") || `${guide.kind}-${index + 1}`,
       videoId: cleanVideoId,
-      atlasUrl: fallbackUrl,
+      atlasUrl: cleanExternalUrl(fallbackUrl),
+      tradeUrl: cleanExternalUrl(guide.tradeUrl),
     };
   });
   return game ? guides.filter((guide) => guide.game === game) : guides;
@@ -56,4 +58,4 @@ export async function getLinks(): Promise<LinkItem[]> {
   return readCollection<LinkItem[]>("links");
 }
 
-export { extractYoutubeId, youtubeThumb, youtubeWatch, slugify, uniqueClasses, uniqueTags, hostOf } from "./format";
+export { cleanExternalUrl, extractYoutubeId, youtubeThumb, youtubeWatch, slugify, uniqueClasses, uniqueTags, hostOf } from "./format";
