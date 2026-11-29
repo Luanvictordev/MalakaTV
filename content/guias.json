@@ -1,6 +1,50 @@
 [
   {
     "game": "poe1",
+    "slug": "farm-de-xp",
+    "kind": "farm",
+    "title": "FARM DE XP ",
+    "metric": "20-D0 DIV HORA",
+    "note": "REGEX: https://www.youtube.com/redirect?event=video_description&redir_token=QUlxb01IYlRVZ2tqcTZMenEzek13VU9mdDdjWHxBQnJ0NjlrRmtuaUd2RVJxclE4Y2w5RWZBRWNONG9aRWdKNHZuSG1mS1dKZ0ZJY3NmTS1NM1ZHVWFmTi11bkNFd2hNSktBN2lRRW5rakhSd0tuSE9BTmZadHFwbHZOM29IWW1M&q=https%3A%2F%2Fwww.pathofexile.com%2Ftrade%2Fsearch%2FCovens%2FH4sIAAAAAAAACoVUW27cMAy8C7-NQJQoifRVisBQ1nIqYP2oLbcJFrp74V0k3bRR8yUYM5wZmqIusOWQ9w3aC8xLTvMELWzxtK_h6RyhNFd8g_bbBfLrEqGFac7QwJDOOa43IPXQQnxZzumU8sNR0BEyKq9FOSjNpwzN7L1TyKbGMNozs5D3VQ2rtVWGajgbQXaeqiG-thCrSVhsVcE5bz0ZLVWG8WKsKFUjIIl33hhbjYlISjyjrsYgVIZIkdRdFKFYJK4yjBhmranuooUcMxPWXQQVWo_1uaNRwiieqlMzRKzRoanm8MJKicH6Pyd0bI07Wnk8OF9cV83irD3mVG3dKYuW_zMjLUo0OW2gPDZvy_Irpufvx778DOc9Hls2pglaLJ-GWra49_PD7eimfXyKazcPXRiG9NKNc7_9o-RKA33ajm3toR3CeYt39mHqr2nenS4whqW7-_wLySmuf1K6UspNq1JyCjk-z-vrh-djDMvxcKxhTfkjMs3TPqUfe4Sr8Ji2U0U49XHKaUhHU3cCeb3VlvIbup2SprkEAAA&v=95BrCk0eBuc",
+    "videoId": "95BrCk0eBuc",
+    "videoTitle": "",
+    "pobUrl": "",
+    "image": "",
+    "atlasImage": "",
+    "atlasUrl": "",
+    "setupImages": [
+      "/media/imagem-2026-11-25-151543037-mwwg2axa.png"
+    ],
+    "regex": "",
+    "setupNotes": "",
+    "investment": "",
+    "buildReq": "",
+    "mapHint": ""
+  },
+  {
+    "game": "poe1",
+    "slug": "nightmare-boss-rush",
+    "kind": "farm",
+    "title": "NIGHTMARE BOSS RUSH",
+    "metric": "40 DIV+",
+    "note": "",
+    "videoId": "GfX26hG6CPI",
+    "videoTitle": "",
+    "pobUrl": "",
+    "image": "",
+    "atlasImage": "",
+    "atlasUrl": "",
+    "setupImages": [
+      "/media/imagem-2026-11-25-145144832-mwwf7hxi.png"
+    ],
+    "regex": "",
+    "setupNotes": "",
+    "investment": "",
+    "buildReq": "",
+    "mapHint": ""
+  },
+  {
+    "game": "poe1",
     "kind": "farm",
     "note": "",
     "slug": "boss-rush-update",
