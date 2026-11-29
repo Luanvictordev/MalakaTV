@@ -2,9 +2,9 @@
   {
     "game": "poe1",
     "slug": "farm-de-ovos",
-    "kind": "guia",
+    "kind": "farm",
     "title": "farm de ovos",
-    "metric": "",
+    "metric": "leveling",
     "note": "teste",
     "videoId": "",
     "videoTitle": "",
