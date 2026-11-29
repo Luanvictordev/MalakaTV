@@ -193,23 +193,68 @@ export default async function GamePage({ params }: Params) {
         </div>
       </section>
 
+      {/* Se ainda não houver builds mas já houver guias, mostra os guias primeiro */}
+      {builds.length === 0 && guideCards.length > 0 ? (
+        <section id="guias" className="scroll-mt-20 bg-canvas-soft py-12">
+          <div className="mx-auto max-w-[1200px] px-5">
+            <SectionTitle
+              eyebrow={site.guidesEyebrow || "Fundamentos"}
+              title={site.guidesTitle || "Guias"}
+              description={site.guidesDescription || `Guias essenciais pra começar bem no ${game.shortName}.`}
+            />
+            <div className="mt-7 grid gap-4 md:grid-cols-2">
+              {guideCards.map((guide) => (
+                <GuideCard key={guide.slug} guide={guide} large />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <section id="builds" className="scroll-mt-20 bg-canvas-soft py-12">
         <div className="mx-auto max-w-[1200px] px-5">
           <SectionTitle
             eyebrow={game.releaseLabel || game.shortName}
-            title={`${builds.length} builds disponíveis`}
-            description="Filtre por classe, tag ou busque pela skill que você quer jogar."
+            title={builds.length > 0 ? `${builds.length} builds disponíveis` : `Builds de ${game.shortName}`}
+            description={
+              builds.length > 0
+                ? "Filtre por classe, tag ou busque pela skill que você quer jogar."
+                : `As primeiras builds de ${game.name} chegam aqui em breve — todas as classes e ascendancies já estão prontas.`
+            }
           />
           <div className="mt-7">
             {builds.length === 0 ? (
-              <div className="card-soft p-8 text-center">
-                <p className="font-display text-lg font-bold text-ink">
-                  Nenhuma build publicada ainda para {game.shortName}
-                </p>
-                <p className="mt-1 text-sm text-body">
-                  Assim que o Malaka publicar as primeiras builds de {game.name}, elas aparecem aqui com filtro por classe e ascendancy.
-                </p>
-              </div>
+              classGroups && classGroups.length > 0 ? (
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {classGroups.map((group) => (
+                    <div key={group.label} className="card p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-mute">
+                        {group.label}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {group.ascendancies.map((asc) => (
+                          <span
+                            key={asc}
+                            className="inline-flex items-center gap-2 rounded-xl bg-canvas-soft px-2.5 py-1.5 text-xs font-semibold text-ink"
+                          >
+                            <AscendancyAvatar name={asc} game={game.slug} className="h-6 w-6" />
+                            {asc}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="card-soft p-8 text-center">
+                  <p className="font-display text-lg font-bold text-ink">
+                    Nenhuma build publicada ainda para {game.shortName}
+                  </p>
+                  <p className="mt-1 text-sm text-body">
+                    Assim que o Malaka publicar as primeiras builds de {game.name}, elas aparecem aqui com filtro por classe e ascendancy.
+                  </p>
+                </div>
+              )
             ) : (
               <Suspense
                 fallback={
@@ -227,7 +272,7 @@ export default async function GamePage({ params }: Params) {
         </div>
       </section>
 
-      {guideCards.length > 0 ? (
+      {builds.length > 0 && guideCards.length > 0 ? (
         <section id="guias" className="scroll-mt-20 border-t border-ink/10 bg-canvas py-12">
           <div className="mx-auto max-w-[1200px] px-5">
             <SectionTitle
@@ -255,6 +300,24 @@ export default async function GamePage({ params }: Params) {
             <div className="card mt-7 p-5">
               {farms.map((farm) => (
                 <FarmRow key={farm.slug} guide={farm} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {builds.length === 0 && gameTools.length > 0 ? (
+        <section className="border-t border-ink/10 bg-canvas py-12">
+          <div className="mx-auto max-w-[1200px] px-5">
+            <SectionTitle
+              eyebrow="Já disponíveis"
+              title={`Ferramentas para ${game.shortName}`}
+              description="Databases, planners, filtros e overlays que já funcionam pro jogo."
+              action={{ label: "Ver todas →", href: toolsHref }}
+            />
+            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {gameTools.slice(0, 6).map((item) => (
+                <ToolCard key={item.name} item={item} />
               ))}
             </div>
           </div>

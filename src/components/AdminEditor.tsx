@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, Copy, Eye, PenLine, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
 import CustomSelect from "./CustomSelect";
+import SetupNotes from "./SetupNotes";
 import { collections, siteFields, type Field, type CollectionKey } from "@/lib/adminSchema";
 import { buildAtlasGeometry, renderAtlasSvg, type AtlasGeometry, type RawAtlasJson } from "@/lib/atlasThumb";
 import { decodeAtlasTreePayload, extractAtlasPayloadFromUrl } from "@/lib/atlasTree";
@@ -587,6 +588,100 @@ function AtlasField({
   );
 }
 
+function RichNotesField({
+  value,
+  placeholder,
+  onChange,
+}: {
+  value: string;
+  placeholder?: string;
+  onChange: (value: string) => void;
+}) {
+  const [preview, setPreview] = useState(false);
+
+  const appendBlock = (snippet: string) => {
+    const trimmed = value.trimEnd();
+    const next = trimmed ? `${trimmed}\n\n${snippet}` : snippet;
+    onChange(next);
+    setPreview(false);
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => appendBlock("## Nova seção")}
+            className="rounded-lg border border-ink/15 bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-primary-pale"
+          >
+            + Seção
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              appendBlock("### Nova pergunta ou tópico\nPergunta: \nResposta: ")
+            }
+            className="rounded-lg border border-ink/15 bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-primary-pale"
+          >
+            + Pergunta / Card
+          </button>
+          <button
+            type="button"
+            onClick={() => appendBlock("- Item 1\n- Item 2")}
+            className="rounded-lg border border-ink/15 bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-primary-pale"
+          >
+            + Lista
+          </button>
+          <button
+            type="button"
+            onClick={() => appendBlock("Importante: ")}
+            className="rounded-lg border border-ink/15 bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-primary-pale"
+          >
+            + Destaque
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setPreview((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-chrome px-2.5 py-1 text-[11px] font-semibold text-primary transition-opacity hover:opacity-90"
+        >
+          {preview ? (
+            <>
+              <PenLine className="h-3 w-3" aria-hidden="true" />
+              Editar texto
+            </>
+          ) : (
+            <>
+              <Eye className="h-3 w-3" aria-hidden="true" />
+              Pré-visualizar
+            </>
+          )}
+        </button>
+      </div>
+
+      {preview ? (
+        <div className="max-h-[460px] overflow-y-auto rounded-2xl border border-ink/15 bg-canvas-soft p-4">
+          {value.trim() ? (
+            <SetupNotes text={value} />
+          ) : (
+            <p className="text-xs text-mute">Nenhum conteúdo escrito ainda.</p>
+          )}
+        </div>
+      ) : (
+        <textarea
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          rows={12}
+          className={`${inputClass} min-h-[240px] resize-y font-mono text-xs leading-relaxed`}
+        />
+      )}
+    </div>
+  );
+}
+
 function FieldInput({
   field,
   value,
@@ -601,6 +696,20 @@ function FieldInput({
   onPatch?: (patch: Row) => void;
 }) {
   if (field.type === "textarea") {
+    if (field.key === "setupNotes") {
+      return (
+        <div>
+          <Label>{field.label}</Label>
+          <RichNotesField
+            value={String(value ?? "")}
+            placeholder={field.placeholder}
+            onChange={onChange}
+          />
+          {field.hint ? <Hint>{field.hint}</Hint> : null}
+        </div>
+      );
+    }
+
     return (
       <div>
         <Label>{field.label}</Label>

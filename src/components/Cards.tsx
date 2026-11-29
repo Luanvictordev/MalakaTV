@@ -15,6 +15,10 @@ export function farmHref(guide: Guide) {
   return `/jogos/${guide.game || "poe1"}/farms/${guide.slug || slugify(guide.title)}`;
 }
 
+export function guideHref(guide: Guide) {
+  return `/jogos/${guide.game || "poe1"}/guias/${guide.slug || slugify(guide.title)}`;
+}
+
 export function Tag({ children }: { children: React.ReactNode }) {
   return <span className="badge badge-neutral">{children}</span>;
 }
@@ -168,6 +172,14 @@ export function GuideCard({ guide, large = false }: { guide: Guide; large?: bool
   if (isFarm) {
     return (
       <Link href={farmHref(guide)} className={`${interactiveCard} flex flex-col overflow-hidden p-2.5`}>
+        {content}
+      </Link>
+    );
+  }
+
+  if (guide.setupNotes?.trim()) {
+    return (
+      <Link href={guideHref(guide)} className={`${interactiveCard} flex flex-col overflow-hidden p-2.5`}>
         {content}
       </Link>
     );

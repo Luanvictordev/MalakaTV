@@ -39,5 +39,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
-  return [...staticRoutes, ...gameRoutes, ...buildRoutes, ...farmRoutes];
+  const guideRoutes: MetadataRoute.Sitemap = guides
+    .filter((guide) => guide.kind === "guia" && Boolean(guide.setupNotes?.trim()) && activeSlugs.has(guide.game))
+    .map((guide) => ({
+      url: `${baseUrl}/jogos/${guide.game}/guias/${guide.slug}`,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
+
+  return [...staticRoutes, ...gameRoutes, ...buildRoutes, ...farmRoutes, ...guideRoutes];
 }

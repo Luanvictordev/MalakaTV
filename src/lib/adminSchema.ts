@@ -143,11 +143,10 @@ export const collections: CollectionDef[] = [
       },
       {
         key: "setupNotes",
-        label: "Passo a passo do setup (opcional)",
+        label: "Conteúdo / passo a passo (opcional)",
         type: "textarea",
-        placeholder: "Explique passo a passo: tier de mapa, investimento, mecânica e dicas…",
-        hint: "Use '- ' para listas, '1. ' para passos, 'Título:' para seções e 'Dica:' ou 'Atenção:' para destacar.",
-        onlyWhenKind: "farm",
+        placeholder: "Escreva o conteúdo completo, passo a passo ou perguntas e respostas…",
+        hint: "Use '## Seção' para títulos, '### Card' para blocos/perguntas, '- ' para listas e 'Dica:' ou 'Importante:' para destacar.",
       },
       {
         key: "setupImages",

@@ -243,7 +243,14 @@ export default function HomeHero({
                     <div className="mt-4 flex items-center justify-between border-t border-ink/10 pt-3 text-xs font-semibold text-ink">
                       <span>
                         {isActive && (buildsCount > 0 || guidesCount > 0)
-                          ? `${buildsCount} builds · ${guidesCount} guias e farms`
+                          ? [
+                              buildsCount > 0 ? `${buildsCount} ${buildsCount === 1 ? "build" : "builds"}` : "",
+                              guidesCount > 0
+                                ? `${guidesCount} ${guidesCount === 1 ? "guia/farm" : "guias e farms"}`
+                                : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")
                           : game.slug === "poe2"
                             ? "Classes 1.0 e ferramentas"
                             : `Acessar ${game.shortName}`}

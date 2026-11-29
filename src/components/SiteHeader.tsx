@@ -39,13 +39,16 @@ export default async function SiteHeader() {
     })),
     ...guides.map((guide) => {
       const isFarm = guide.kind === "farm";
+      const hasGuidePage = !isFarm && Boolean(guide.setupNotes?.trim());
       const gameLabel = gameMap.get(guide.game) ?? guide.game.toUpperCase();
       const href = isFarm
         ? `/jogos/${guide.game || "poe1"}/farms/${guide.slug || slugify(guide.title)}`
-        : guide.videoId
-          ? youtubeWatch(guide.videoId)
-          : guide.atlasUrl || `/jogos/${guide.game || "poe1"}#guias`;
-      const external = !isFarm && Boolean(guide.videoId || guide.atlasUrl);
+        : hasGuidePage
+          ? `/jogos/${guide.game || "poe1"}/guias/${guide.slug || slugify(guide.title)}`
+          : guide.videoId
+            ? youtubeWatch(guide.videoId)
+            : guide.atlasUrl || `/jogos/${guide.game || "poe1"}#guias`;
+      const external = !isFarm && !hasGuidePage && Boolean(guide.videoId || guide.atlasUrl);
 
       return {
         id: `${guide.kind}-${guide.game}-${guide.slug}`,
