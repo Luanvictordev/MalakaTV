@@ -48,7 +48,7 @@ export async function readRepoFile(env: Env, path: string): Promise<{ text: stri
   return { text: decodeBase64Utf8(data.content), sha: data.sha };
 }
 
-async function putFile(env: Env, path: string, base64: string, message: string): Promise<void> {
+async function putFile(env: Env, path: string, base64: string, message: string): Promise<string> {
   const { token, repo, branch } = repoConfig(env);
   const head = await fetch(`${fileUrl(repo, path)}?ref=${encodeURIComponent(branch)}`, { headers: headers(token) });
   if (!head.ok && head.status !== 404) throw new Error(`GitHub respondeu ${head.status} ao ler ${path}.`);
@@ -61,6 +61,8 @@ async function putFile(env: Env, path: string, base64: string, message: string):
   });
   if (res.status === 409) throw new Error("O conteúdo mudou enquanto você editava. Recarregue o painel e tente de novo.");
   if (!res.ok) throw new Error(`GitHub respondeu ${res.status} ao salvar ${path}.`);
+  const data = (await res.json()) as { commit: { sha: string } };
+  return data.commit.sha;
 }
 
 export function writeRepoText(env: Env, path: string, text: string, message: string) {
@@ -71,16 +73,15 @@ export function writeRepoBase64(env: Env, path: string, base64: string, message:
   return putFile(env, path, base64, message);
 }
 
-/** Grava vários arquivos de texto em um único commit atômico (gera apenas 1 deploy no Cloudflare Pages). */
+/** Grava vários arquivos de texto em um único commit atômico (gera apenas 1 deploy no Cloudflare Pages). Devolve o SHA do commit. */
 export async function writeRepoBatch(
   env: Env,
   files: { path: string; text: string }[],
   message: string,
-): Promise<void> {
-  if (files.length === 0) return;
+): Promise<string> {
+  if (files.length === 0) throw new Error("Nenhum arquivo para gravar.");
   if (files.length === 1) {
-    await writeRepoText(env, files[0].path, files[0].text, message);
-    return;
+    return writeRepoText(env, files[0].path, files[0].text, message);
   }
 
   const { token, repo, branch } = repoConfig(env);
@@ -138,4 +139,5 @@ export async function writeRepoBatch(
     throw new Error("O conteúdo mudou enquanto você editava. Recarregue o painel e tente de novo.");
   }
   if (!updateRes.ok) throw new Error(`GitHub respondeu ${updateRes.status} ao publicar alterações.`);
+  return newCommitData.sha;
 }

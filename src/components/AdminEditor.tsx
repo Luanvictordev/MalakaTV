@@ -12,6 +12,11 @@ import { extractYoutubeId, slugify, youtubeThumb } from "@/lib/format";
 
 type Row = Record<string, unknown>;
 type Tab = CollectionKey | "site";
+type Deploy = { sha: string; startedAt: number; label: string; href: string | null };
+
+// Deploy do Cloudflare Pages leva ~2 min; passado esse tempo avisamos que está demorando.
+const DEPLOY_POLL_MS = 5000;
+const DEPLOY_TIMEOUT_S = 360;
 
 // Imagem enviada vira commit e só aparece no site depois do rebuild (~2 min). Até lá o editor
 // mostra a cópia local, pra Malaka ver o que acabou de enviar.
@@ -919,6 +924,46 @@ export default function AdminEditor({
   const [dirty, setDirty] = useState(false);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deploy, setDeploy] = useState<Deploy | null>(null);
+  const [deployState, setDeployState] = useState<"waiting" | "live" | "slow">("waiting");
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!deploy) return;
+    let cancelled = false;
+    setDeployState("waiting");
+    setElapsed(0);
+
+    const tick = async () => {
+      const seconds = Math.floor((Date.now() - deploy.startedAt) / 1000);
+      if (cancelled) return;
+      setElapsed(seconds);
+      try {
+        const res = await fetch(`/version.json?t=${Date.now()}`, { cache: "no-store" });
+        const live = (await res.json()) as { sha?: string };
+        if (!cancelled && live.sha === deploy.sha) {
+          setDeployState("live");
+          window.clearInterval(timer);
+          return;
+        }
+      } catch {
+        // rede ou deploy em andamento: tenta de novo no próximo ciclo
+      }
+      if (!cancelled && seconds >= DEPLOY_TIMEOUT_S) setDeployState("slow");
+    };
+
+    const timer = window.setInterval(tick, DEPLOY_POLL_MS);
+    const clock = window.setInterval(
+      () => setElapsed(Math.floor((Date.now() - deploy.startedAt) / 1000)),
+      1000,
+    );
+    void tick();
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.clearInterval(clock);
+    };
+  }, [deploy]);
 
   const collection = collections.find((item) => item.key === tab);
   const rows = collection ? (data[collection.key] as Row[]) : [];
@@ -991,9 +1036,23 @@ export default function AdminEditor({
       setDirty(false);
       const countLabel =
         targets.length > 1
-          ? `${targets.map((k) => tabLabels[k]).join(", ")} empacotados em 1 único deploy!`
-          : "Publicado!";
-      setStatus(`${countLabel} O site público atualiza em cerca de 2 minutos.`);
+          ? `${targets.map((k) => tabLabels[k]).join(", ")} empacotados em 1 único deploy`
+          : "Salvo";
+
+      // Link público do item que estava aberto no editor (só builds e guias têm página própria).
+      let href: string | null = null;
+      if (targets.length === 1 && editing !== null && (tab === "builds" || tab === "guias")) {
+        const row = (data[tab] as Row[])[editing];
+        const slug = String(row?.slug ?? "");
+        if (slug) href = `/jogos/${String(row.game ?? "poe1")}/${tab}/${slug}`;
+      }
+      setStatus("");
+      if (typeof json.commit === "string") {
+        setDeploy({ sha: json.commit, startedAt: Date.now(), label: countLabel, href });
+      } else {
+        setDeploy(null);
+        setStatus(`${countLabel}! O site público atualiza em cerca de 2 minutos.`);
+      }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Falha ao salvar");
     } finally {
@@ -1195,6 +1254,32 @@ export default function AdminEditor({
 
       {status ? (
         <p className="mt-4 text-xs font-semibold text-positive-deep">{status}</p>
+      ) : null}
+
+      {deploy ? (
+        <p className="mt-4 text-xs font-semibold text-positive-deep" role="status" aria-live="polite">
+          {deployState === "live" ? (
+            <>
+              {deploy.label} · No ar ✓
+              {deploy.href ? (
+                <>
+                  {" "}
+                  <a href={deploy.href} target="_blank" rel="noreferrer" className="underline">
+                    Abrir página
+                  </a>
+                </>
+              ) : null}
+            </>
+          ) : deployState === "slow" ? (
+            <>
+              {deploy.label} · Está demorando mais que o normal. O conteúdo está salvo e o deploy continua no Cloudflare.
+            </>
+          ) : (
+            <>
+              {deploy.label} · Publicando… {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
+            </>
+          )}
+        </p>
       ) : null}
 
       {tab === "site" ? (

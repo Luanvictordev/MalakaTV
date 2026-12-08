@@ -36,8 +36,8 @@ export const onRequestPost = async ({ request, env }: Ctx) => {
 
   try {
     const label = names.join(", ");
-    await writeRepoBatch(env, files, `content: atualiza ${label} pelo painel`);
-    return json({ ok: true, storage: "github", saved: names });
+    const commit = await writeRepoBatch(env, files, `content: atualiza ${label} pelo painel`);
+    return json({ ok: true, storage: "github", saved: names, commit });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Falha ao salvar." }, 500);
   }
