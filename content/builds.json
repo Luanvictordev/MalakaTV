@@ -1,6 +1,23 @@
 [
   {
     "game": "poe2",
+    "slug": "autobomber-repulsion-infiltrator",
+    "name": "AUTOBOMBER REPULSION INFILTRATOR",
+    "className": "",
+    "tags": [],
+    "note": "",
+    "videoId": "znLgz3neW6Y",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "high-velocity-shock-burst",
     "name": "HIGH VELOCITY SHOCK BURST",
     "className": "Witchhunter",
