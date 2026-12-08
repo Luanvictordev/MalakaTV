@@ -1,5 +1,24 @@
 [
   {
+    "game": "poe2",
+    "slug": "chaos-infiltrator",
+    "name": "CHAOS INFILTRATOR",
+    "className": "Infiltrator",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "TEORIA PRE LANCAMENTO - SEM POB ",
+    "videoId": "hYwV86XFSfk",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": true,
+    "tier": ""
+  },
+  {
     "game": "poe1",
     "slug": "bladefall-lifestacker-20k-vida-one-shot-ubers",
     "name": "BLADEFALL LIFESTACKER - 20K VIDA ONE SHOT UBERS",
