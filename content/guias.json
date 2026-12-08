@@ -1,6 +1,27 @@
 [
   {
     "game": "poe2",
+    "slug": "patch-notes-1-0-resumo",
+    "kind": "guia",
+    "title": "PATCH NOTES 1.0 - RESUMO ",
+    "metric": "",
+    "note": "",
+    "videoId": "k2GpNwV6bjw",
+    "videoTitle": "",
+    "pobUrl": "",
+    "image": "",
+    "atlasImage": "",
+    "atlasUrl": "",
+    "setupImages": [],
+    "regex": "",
+    "tradeUrl": "",
+    "setupNotes": "",
+    "investment": "",
+    "buildReq": "",
+    "mapHint": ""
+  },
+  {
+    "game": "poe2",
     "slug": "futuro-do-poe2-perguntas-e-respostas",
     "kind": "guia",
     "title": "O Futuro do Path of Exile 2 — 20 Perguntas e Respostas da GGG",
