@@ -40,7 +40,9 @@
     "slug": "high-velocity-shock-burst",
     "name": "HIGH VELOCITY SHOCK BURST",
     "className": "Witchhunter",
-    "tags": [],
+    "tags": [
+      "League Starter"
+    ],
     "note": "",
     "videoId": "f5bt3kuJiQs",
     "videoTitle": "",
