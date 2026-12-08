@@ -1,6 +1,23 @@
 [
   {
     "game": "poe2",
+    "slug": "high-velocity-shock-burst",
+    "name": "HIGH VELOCITY SHOCK BURST",
+    "className": "Witchhunter",
+    "tags": [],
+    "note": "",
+    "videoId": "f5bt3kuJiQs",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "chaos-infiltrator",
     "name": "CHAOS INFILTRATOR",
     "className": "Infiltrator",
