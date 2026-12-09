@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "skeletal-sniper",
+    "name": "SKELETAL SNIPER",
+    "className": "Infernalist",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "IqjudKet6FA",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "infernalista-plantinhas",
     "name": "INFERNALISTA PLANTINHAS",
     "className": "Infernalist",
