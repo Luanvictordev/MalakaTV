@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "ciclone",
+    "name": "CICLONE",
+    "className": "Knight",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "8dGMXubPfAo",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "slam-titan",
     "name": "SLAM TITAN",
     "className": "Titan",
