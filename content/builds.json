@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "ecipse-assassin",
+    "name": "ECIPSE ASSASSIN ",
+    "className": "Assassin",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "B8MCR3SZWmo",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "poison-chayula-goratha",
     "name": "POISON CHAYULA - GORATHA",
     "className": "Acolyte of Chayula",
