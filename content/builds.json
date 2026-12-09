@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "tame-boss",
+    "name": "TAME BOSS ",
+    "className": "Spirit Walker",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "SPuZssjszYI",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "ciclone",
     "name": "CICLONE",
     "className": "Knight",
