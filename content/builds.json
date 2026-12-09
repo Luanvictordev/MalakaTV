@@ -1,6 +1,23 @@
 [
   {
     "game": "poe2",
+    "slug": "warrior-leveling",
+    "name": "WARRIOR LEVELING",
+    "className": "Titan",
+    "tags": [],
+    "note": "",
+    "videoId": "",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "blade-of-night",
     "name": "BLADE OF NIGHT",
     "className": "Infiltrator",
