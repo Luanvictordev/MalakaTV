@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "poison-chayula-goratha",
+    "name": "POISON CHAYULA - GORATHA",
+    "className": "Acolyte of Chayula",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "NqopSENIwiQ",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "ancestral-totem-shaman-poeguy",
     "name": "ANCESTRAL TOTEM SHAMAN - POEGUY ",
     "className": "Shaman",
