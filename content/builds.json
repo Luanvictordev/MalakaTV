@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "ed-contagion-mega-buffada",
+    "name": "ED CONTAGION - MEGA BUFFADA",
+    "className": "Lich",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "M1UwQt3jCCs",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "ndox-tarado-dos-minions",
     "name": "NDOX TARADO DOS MINIONS ",
     "className": "Spirit Walker",
