@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "blade-plunge",
+    "name": "BLADE PLUNGE ",
+    "className": "Knight",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "qD9jjOnf6E0",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "bloodmage-exsanguinate",
     "name": "BLOODMAGE EXSANGUINATE",
     "className": "Blood Mage",
