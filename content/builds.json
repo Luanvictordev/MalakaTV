@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "infernalista-plantinhas",
+    "name": "INFERNALISTA PLANTINHAS",
+    "className": "",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "eT0_nbzOdR0",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "chayula-dagger",
     "name": "CHAYULA DAGGER",
     "className": "Acolyte of Chayula",
