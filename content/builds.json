@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "blade-of-night",
+    "name": "BLADE OF NIGHT",
+    "className": "Infiltrator",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "Pkcoj_zj3dY",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "skeletal-sniper",
     "name": "SKELETAL SNIPER",
     "className": "Infernalist",
