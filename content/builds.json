@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "slam-titan",
+    "name": "SLAM TITAN",
+    "className": "Titan",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "tSe3L28ZBog",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "ecipse-assassin",
     "name": "ECLIPSE ASSASSIN ",
     "className": "Assassin",
