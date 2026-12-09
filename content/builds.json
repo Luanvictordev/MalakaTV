@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "bloodmage-exsanguinate",
+    "name": "BLOODMAGE EXSANGUINATE",
+    "className": "Blood Mage",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "10wdx2xv5-g",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "warrior-leveling",
     "name": "WARRIOR LEVELING",
     "className": "Titan",
