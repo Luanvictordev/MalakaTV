@@ -1,6 +1,23 @@
 [
   {
     "game": "poe2",
+    "slug": "ciclone",
+    "name": "CICLONE KITAVA",
+    "className": "Smith of Kitava",
+    "tags": [],
+    "note": "",
+    "videoId": "Lcu1vuKrutE",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "bloodstalker",
     "name": "BLOODSTALKER",
     "className": "Assassin",
@@ -170,7 +187,7 @@
   },
   {
     "game": "poe2",
-    "slug": "ciclone",
+    "slug": "ciclone-2",
     "name": "CICLONE",
     "className": "Knight",
     "tags": [
