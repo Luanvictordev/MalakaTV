@@ -1,6 +1,23 @@
 [
   {
     "game": "poe2",
+    "slug": "lifestacking-dagger-malaka",
+    "name": "LIFESTACKING DAGGER MALAKA",
+    "className": "Master-at-Arms",
+    "tags": [],
+    "note": "",
+    "videoId": "0b3URad-oWA",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": true,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "ciclone",
     "name": "CICLONE KITAVA",
     "className": "Smith of Kitava",
