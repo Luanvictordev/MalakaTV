@@ -23,7 +23,9 @@
     "slug": "ciclone",
     "name": "CICLONE KITAVA",
     "className": "Smith of Kitava",
-    "tags": [],
+    "tags": [
+      "League Starter"
+    ],
     "note": "",
     "videoId": "Lcu1vuKrutE",
     "videoTitle": "",
