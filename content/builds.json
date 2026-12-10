@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "druida-ursao",
+    "name": "DRUIDA URSAO ",
+    "className": "Shaman",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "DFf4ffwOILY",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "plantinhas",
     "name": "PLANTINHAS",
     "className": "Abyssal Lich",
