@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "perma-frost",
+    "name": "PERMA FROST ",
+    "className": "Witchhunter",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "bfSsldGc-ow",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "infernalista-minion-apollo",
     "name": "INFERNALISTA MINION - APOLLO",
     "className": "Infernalist",
