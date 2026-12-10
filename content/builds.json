@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "infernalista-minion-apollo",
+    "name": "INFERNALISTA MINION - APOLLO",
+    "className": "Infernalist",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "yt8clJOi514",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "druida-ursao",
     "name": "DRUIDA URSAO ",
     "className": "Shaman",
