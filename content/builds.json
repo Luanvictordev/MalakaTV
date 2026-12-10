@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "plantinhas",
+    "name": "PLANTINHAS",
+    "className": "Abyssal Lich",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "88muNGdg6OU",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "lifestacking-dagger-malaka",
     "name": "LIFESTACKING DAGGER MALAKA",
     "className": "Master-at-Arms",
