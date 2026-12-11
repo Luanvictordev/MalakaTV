@@ -1,6 +1,25 @@
 [
   {
     "game": "poe2",
+    "slug": "master-of-arms-eclipse-starter-lvl-75",
+    "name": "MASTER OF ARMS ECLIPSE STARTER - LVL 75",
+    "className": "Master-at-Arms",
+    "tags": [
+      "League Starter"
+    ],
+    "note": "",
+    "videoId": "RRwx7L5jRBY",
+    "videoTitle": "",
+    "pobUrl": "",
+    "budget": "",
+    "focus": "",
+    "playstyle": "",
+    "image": "",
+    "featured": false,
+    "tier": ""
+  },
+  {
+    "game": "poe2",
     "slug": "perma-frost",
     "name": "PERMA FROST ",
     "className": "Witchhunter",
